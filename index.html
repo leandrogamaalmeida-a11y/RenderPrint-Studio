@@ -166,6 +166,14 @@
             animation: pulseGlow 1.6s ease-in-out infinite;
         }
     </style>
+    <!-- PWA Manifest & Ícones -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0f1115">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192x192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="RenderPrint Studio">
 </head>
 <body class="bg-obsidian text-gray-200 antialiased h-screen lg:overflow-hidden flex flex-col max-w-full">
 
@@ -1411,6 +1419,13 @@
         }
 
         initApp();
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
     </script>
 </body>
 </html>
