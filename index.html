@@ -167,10 +167,12 @@
         }
     </style>
     <!-- PWA Manifest & Ícones -->
-    <link rel="manifest" href="./manifest.json">
+    <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f1115">
-    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png">
-    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512x512.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="icon-192x192.png">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="RenderPrint Studio">
@@ -1423,9 +1425,17 @@
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
+                navigator.serviceWorker.register('sw.js', { scope: './' })
+                    .then((reg) => console.log('SW registrado:', reg.scope))
+                    .catch((err) => console.warn('Erro ao registrar SW:', err));
             });
         }
+
+        // Captura o evento de instalação do navegador para habilitar o prompt PWA
+        window.deferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            window.deferredInstallPrompt = e;
+        });
     </script>
 </body>
 </html>
