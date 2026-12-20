@@ -1,420 +1,1416 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RenderPrint Studio</title>
-  <meta name="theme-color" content="#121316" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16x16.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    * { box-sizing: border-box; }
-    html, body { max-width: 100vw; overflow-x: hidden; background: #121316; color: #f3f4f6; margin: 0; font-family: system-ui, -apple-system, sans-serif; }
-    .gold-border { border-color: rgba(212, 175, 55, 0.35); }
-    .gold-text { color: #d4af37; }
-    .gold-btn { background: #d4af37; color: #121316; font-weight: 600; }
-    .gold-btn:hover { background: #e3c252; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RenderPrint Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#0f1115',
+                        graphite: '#161920',
+                        graphiteLight: '#1e222b',
+                        borderSubtle: '#262b36',
+                        gold: {
+                            DEFAULT: '#c9a962',
+                            hover: '#d4b978',
+                            muted: 'rgba(201, 169, 98, 0.14)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
+            background-color: #0f1115;
+            color: #e5e7eb;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Scrollbar discreta */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #161920;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2c3240;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c9a962;
+        }
+
+        /* Sliders estilizados */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 4px;
+            border-radius: 9999px;
+            background: #262b36;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 9999px;
+            background: #c9a962;
+            border: 2px solid #0f1115;
+            cursor: pointer;
+            box-shadow: 0 0 0 2px rgba(201, 169, 98, 0.2);
+            transition: transform 0.12s ease, background-color 0.12s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #d4b978;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 9999px;
+            background: #c9a962;
+            border: 2px solid #0f1115;
+            cursor: pointer;
+        }
+
+        /* Comparador Antes/Depois */
+        .compare-container {
+            user-select: none;
+            touch-action: none;
+        }
+        .compare-before-wrap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 50%;
+            overflow: hidden;
+            z-index: 2;
+        }
+        .compare-before-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            max-width: none;
+            object-fit: contain;
+            pointer-events: none;
+        }
+        .compare-after-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+        }
+        .compare-handle {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            background: #c9a962;
+            z-index: 10;
+            transform: translateX(-50%);
+            cursor: ew-resize;
+        }
+        .compare-handle-knob {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 34px;
+            height: 34px;
+            border-radius: 9999px;
+            background: #161920;
+            border: 2px solid #c9a962;
+            color: #c9a962;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+        }
+
+        /* Overlay de renderização */
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.65; }
+            50% { opacity: 1; }
+        }
+        .pulse-glow {
+            animation: pulseGlow 1.6s ease-in-out infinite;
+        }
+    </style>
 </head>
-<body class="h-screen flex flex-col bg-[#121316] text-zinc-100">
-  <!-- Cabeçalho: apenas logo e nome do app -->
-  <header class="h-14 shrink-0 bg-[#1a1c21] border-b gold-border px-4 flex items-center gap-3">
-    <img src="./icons/icon-192x192.png" alt="RenderPrint Studio" class="w-8 h-8 rounded-lg border gold-border" />
-    <span class="font-semibold tracking-wide text-base gold-text">RenderPrint Studio</span>
-  </header>
+<body class="bg-obsidian text-gray-200 antialiased h-screen lg:overflow-hidden flex flex-col max-w-full">
 
-  <!-- Layout em 3 colunas -->
-  <main class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[290px_1fr_300px] overflow-hidden">
-    <!-- Coluna Esquerda: Upload + Fila + Histórico + Caixa de Instruções IA + Texturas -->
-    <aside class="bg-[#16181d] border-r gold-border p-3 flex flex-col gap-3 overflow-y-auto min-w-0">
-      <label id="dropZone" class="border border-dashed gold-border rounded-xl p-3 text-center cursor-pointer hover:bg-zinc-900/70 transition block">
-        <input id="fileInput" type="file" accept="image/*" multiple class="hidden" />
-        <div class="text-xs font-medium gold-text">Arraste seus prints aqui</div>
-        <div class="text-[11px] text-zinc-400 mt-0.5">PNG, JPG ou WEBP</div>
-      </label>
-
-      <div id="queueList" class="flex flex-col gap-1.5"></div>
-
-      <div class="border-t gold-border pt-3 flex flex-col gap-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold gold-text">Instruções para a IA</span>
-          <button id="btnClearHistory" type="button" class="text-[11px] text-zinc-400 hover:text-zinc-200">Limpar histórico</button>
+    <!-- ==================== CABEÇALHO SUPERIOR FIXO ==================== -->
+    <header class="h-14 shrink-0 bg-graphite border-b border-borderSubtle px-3 sm:px-4 flex items-center justify-between gap-2 z-30 w-full max-w-full overflow-hidden">
+        <!-- Logo e Nome -->
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-gold/15 border border-gold/40 flex items-center justify-center text-gold shrink-0">
+                <i data-lucide="aperture" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+                <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white truncate">
+                    RenderPrint <span class="text-gold font-normal">Studio</span>
+                </h1>
+                <p class="hidden sm:block text-[10px] text-gray-400 leading-none truncate">
+                    Renderização rápida de prints arquitetônicos
+                </p>
+            </div>
         </div>
+    </header>
 
-        <!-- Histórico logo acima da caixa de escrita -->
-        <div id="promptHistory" class="max-h-36 overflow-y-auto rounded-lg bg-[#121316] border border-zinc-800 p-2 flex flex-col gap-1.5 text-xs"></div>
+    <!-- ==================== LAYOUT PRINCIPAL EM 3 COLUNAS ==================== -->
+    <main class="flex-1 flex flex-col lg:flex-row min-h-0 min-w-0 w-full max-w-full overflow-x-hidden lg:overflow-hidden">
 
-        <textarea id="aiPromptInput" rows="3" placeholder="Descreva apenas o que deseja ajustar (ex.: trocar piso por porcelanato cinza)..." class="w-full rounded-lg bg-[#121316] border border-zinc-700 p-2 text-xs text-zinc-100 focus:outline-none focus:border-[#d4af37]"></textarea>
+        <!-- ==================== COLUNA ESQUERDA: PRINTS & INSTRUÇÕES PARA A IA ==================== -->
+        <aside class="w-full lg:w-64 xl:w-72 2xl:w-80 shrink-0 min-w-0 bg-graphite border-b lg:border-b-0 lg:border-r border-borderSubtle flex flex-col overflow-hidden">
+            <!-- Cabeçalho da Fila -->
+            <div class="px-3 py-2.5 border-b border-borderSubtle flex items-center justify-between shrink-0 bg-graphite">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="layers" class="w-3.5 h-3.5 text-gold"></i>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-200">Prints</span>
+                    <span id="printsCountBadge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-gold/20 text-gold">0</span>
+                </div>
+                <span id="queueSummary" class="text-[11px] text-gray-400">0 imagens</span>
+            </div>
 
-        <!-- Upload de texturas de referência logo abaixo da caixa de escrita -->
-        <label class="border border-zinc-700 rounded-lg px-2.5 py-1.5 text-[11px] text-zinc-300 hover:border-[#d4af37] cursor-pointer text-center">
-          <input id="textureInput" type="file" accept="image/*" multiple class="hidden" />
-          Anexar textura(s) de referência
-        </label>
-        <div id="textureList" class="flex flex-wrap gap-1.5"></div>
+            <!-- Área de Prints (Upload + Fila) -->
+            <div class="flex-1 flex flex-col overflow-hidden p-3 gap-3 min-h-[200px] lg:min-h-0">
+                <!-- Área Drag & Drop -->
+                <div id="dropZonePrints" class="border-2 border-dashed border-borderSubtle hover:border-gold/60 rounded-xl p-3.5 text-center cursor-pointer transition bg-obsidian/40 hover:bg-gold/5 shrink-0">
+                    <input type="file" id="inputPrints" accept="image/png,image/jpeg,image/webp,image/*" multiple class="hidden">
+                    <div class="w-8 h-8 mx-auto mb-1.5 rounded-full bg-graphiteLight flex items-center justify-center text-gold">
+                        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                    </div>
+                    <p class="text-xs font-medium text-gray-200">Arraste seus prints aqui</p>
+                    <p class="text-[10px] text-gray-500 mt-0.5">PNG, JPG ou WEBP (múltiplos arquivos)</p>
+                </div>
 
-        <button id="btnRender" type="button" class="gold-btn rounded-lg py-2 text-xs cursor-pointer">Renderizar com IA</button>
-        <div id="renderStatus" class="text-[11px] text-zinc-400 min-h-[16px]"></div>
-      </div>
-    </aside>
+                <!-- Lista / Fila de Imagens -->
+                <div id="printsQueueList" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-0">
+                    <!-- Injetado via JS -->
+                </div>
+            </div>
 
-    <!-- Palco Central: Comparador Antes/Depois + Desfazer/Refazer -->
-    <section class="p-4 flex flex-col gap-3 min-w-0 min-h-0">
-      <div class="flex items-center justify-between gap-2 flex-wrap">
-        <div class="flex items-center gap-2">
-          <button id="btnUndo" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs disabled:opacity-40" disabled>Desfazer</button>
-          <button id="btnRedo" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs disabled:opacity-40" disabled>Refazer</button>
-        </div>
-        <div class="flex items-center gap-2 text-xs">
-          <button id="btnViewCompare" type="button" class="px-2.5 py-1 rounded bg-zinc-800 text-[#d4af37]">Antes / Depois</button>
-          <button id="btnViewFinal" type="button" class="px-2.5 py-1 rounded bg-zinc-800 text-zinc-300">Render Final</button>
-        </div>
-      </div>
+            <!-- Campo SEMPRE VISÍVEL: Instruções para a IA -->
+            <div class="p-3 border-t border-borderSubtle bg-obsidian/40 flex flex-col gap-2 shrink-0 max-h-[58%] overflow-hidden">
+                <div class="flex items-center justify-between shrink-0">
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-gold"></i>
+                        <label for="aiPromptTextarea" class="text-[11px] font-semibold uppercase tracking-wider text-gray-200">
+                            Instruções para a IA
+                        </label>
+                    </div>
+                    <button id="btnClearAiPrompt" class="text-[10px] text-gray-400 hover:text-gold transition">
+                        Limpar
+                    </button>
+                </div>
 
-      <div id="stage" class="relative flex-1 min-h-0 rounded-xl bg-[#101114] border gold-border overflow-hidden flex items-center justify-center">
-        <div id="emptyStage" class="text-center text-zinc-500 text-xs">Nenhum projeto carregado</div>
-        <div id="compareWrap" class="relative w-full h-full hidden select-none">
-          <img id="imgAfter" alt="Render" class="w-full h-full object-contain" />
-          <div id="beforeClip" class="absolute inset-0 overflow-hidden" style="width: 50%;">
-            <img id="imgBefore" alt="Original" class="w-full h-full object-contain" />
-          </div>
-          <input id="compareSlider" type="range" min="0" max="100" value="50" class="absolute inset-x-0 bottom-3 mx-auto w-2/3 accent-[#d4af37] cursor-ew-resize" />
-        </div>
-      </div>
-    </section>
+                <!-- 1. Histórico de pedidos logo ACIMA da caixa de escrita -->
+                <div id="aiHistoryWrapper" class="hidden flex-col gap-1 shrink-0">
+                    <div class="flex items-center justify-between px-0.5">
+                        <span class="text-[10px] uppercase tracking-wider text-gray-500 flex items-center gap-1">
+                            <i data-lucide="history" class="w-3 h-3 text-gold"></i>
+                            Histórico deste print
+                        </span>
+                        <button id="btnClearAiHistory" class="text-[10px] text-gray-500 hover:text-red-400 transition">
+                            Limpar histórico
+                        </button>
+                    </div>
+                    <div id="aiPromptHistoryList" class="max-h-24 overflow-y-auto space-y-1 pr-1">
+                        <!-- Itens de histórico injetados via JS -->
+                    </div>
+                </div>
 
-    <!-- Coluna Direita: Ajustes de Luz/Sombra, Resolução e Baixar Imagem -->
-    <aside class="bg-[#16181d] border-l gold-border p-3 flex flex-col justify-between gap-4 overflow-y-auto min-w-0">
-      <div class="flex flex-col gap-3">
-        <div class="text-xs font-semibold gold-text">Ajustes e Iluminação</div>
+                <textarea
+                    id="aiPromptTextarea"
+                    rows="3"
+                    placeholder="Ex.: trocar o piso por porcelanato cinza acetinado, deixar a madeira da marcenaria mais escura..."
+                    class="w-full resize-none bg-graphiteLight border border-borderSubtle rounded-lg p-2.5 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-gold leading-relaxed shrink-0"
+                ></textarea>
 
-        <label class="text-xs text-zinc-300 flex flex-col gap-1">
-          Resolução
-          <select id="resolutionSelect" class="rounded-lg bg-[#121316] border border-zinc-700 p-2 text-xs">
-            <option value="720">Baixa (720p)</option>
-            <option value="1080" selected>Média (1080p)</option>
-            <option value="2160">Alta (4K)</option>
-          </select>
-        </label>
+                <!-- 2. Upload de imagens de referência de textura logo ABAIXO da caixa de diálogo -->
+                <div class="flex flex-col gap-1.5 shrink-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <input type="file" id="inputAiTextures" accept="image/png,image/jpeg,image/webp,image/*" multiple class="hidden">
+                        <button id="btnAddAiTexture" type="button" class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg border border-dashed border-borderSubtle hover:border-gold/60 bg-graphiteLight/70 hover:bg-gold/5 text-[11px] text-gray-300 hover:text-gold transition disabled:opacity-40 disabled:pointer-events-none">
+                            <i data-lucide="image-plus" class="w-3.5 h-3.5 text-gold"></i>
+                            <span>Anexar textura(s) de referência</span>
+                        </button>
+                        <span id="aiTexturesCount" class="text-[10px] font-mono text-gray-500 shrink-0">0 img</span>
+                    </div>
+                    <div id="aiTexturesPreview" class="hidden flex-wrap gap-1.5 max-h-16 overflow-y-auto pr-0.5">
+                        <!-- Miniaturas de textura injetadas via JS -->
+                    </div>
+                </div>
 
-        <label class="text-xs text-zinc-300 flex flex-col gap-1">
-          Brilho <span id="valBrightness" class="text-zinc-400">100%</span>
-          <input id="adjBrightness" type="range" min="50" max="150" value="100" class="accent-[#d4af37]" />
-        </label>
+                <div class="flex items-center justify-between text-[10px] text-gray-500 shrink-0">
+                    <span class="flex items-center gap-1">
+                        <i data-lucide="save" class="w-3 h-3 text-gold"></i>
+                        Salvo automaticamente neste print
+                    </span>
+                    <span id="promptSavedBadge" class="text-gray-400 font-mono">0 instrução(ões)</span>
+                </div>
+            </div>
+        </aside>
 
-        <label class="text-xs text-zinc-300 flex flex-col gap-1">
-          Iluminação do ambiente <span id="valAmbient" class="text-zinc-400">100%</span>
-          <input id="adjAmbient" type="range" min="40" max="130" value="100" class="accent-[#d4af37]" />
-        </label>
+        <!-- ==================== ÁREA CENTRAL: PALCO & COMPARADOR ==================== -->
+        <section class="flex-1 bg-obsidian flex flex-col relative min-w-0 min-h-[380px] lg:min-h-0 overflow-hidden">
+            <!-- Barra superior do visualizador -->
+            <div class="h-11 bg-obsidian/90 border-b border-borderSubtle px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-20 min-w-0 overflow-hidden">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <span id="activeStatusDot" class="w-2 h-2 rounded-full bg-gray-500 shrink-0"></span>
+                    <span id="activeImageName" class="text-xs font-medium text-gray-400 truncate">Nenhum print selecionado</span>
+                    <span id="activeImageTag" class="hidden sm:inline-block px-2 py-0.5 text-[10px] rounded bg-borderSubtle text-gray-400 border border-borderSubtle shrink-0">Aguardando</span>
+                </div>
 
-        <label class="text-xs text-zinc-300 flex flex-col gap-1">
-          Contraste / Sombras <span id="valContrast" class="text-zinc-400">100%</span>
-          <input id="adjContrast" type="range" min="60" max="140" value="100" class="accent-[#d4af37]" />
-        </label>
-      </div>
+                <!-- Toggle Modo Visualização -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <!-- Desfazer / Refazer renders da IA -->
+                    <div class="flex items-center bg-graphite border border-borderSubtle rounded-lg p-0.5 gap-0.5 shrink-0">
+                        <button id="btnUndoAi" disabled class="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition text-gray-300 hover:text-gold hover:bg-graphiteLight disabled:opacity-35 disabled:pointer-events-none whitespace-nowrap" title="Desfazer ajuste da IA">
+                            <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">Desfazer</span>
+                        </button>
+                        <button id="btnRedoAi" disabled class="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition text-gray-300 hover:text-gold hover:bg-graphiteLight disabled:opacity-35 disabled:pointer-events-none whitespace-nowrap" title="Refazer ajuste da IA">
+                            <i data-lucide="redo-2" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">Refazer</span>
+                        </button>
+                    </div>
 
-      <button id="btnDownload" type="button" class="gold-btn rounded-lg py-2.5 text-xs cursor-pointer disabled:opacity-40" disabled>Baixar Imagem</button>
-    </aside>
-  </main>
+                    <div class="flex items-center bg-graphite border border-borderSubtle rounded-lg p-0.5 gap-0.5 shrink-0">
+                        <button id="btnViewSplit" class="px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-medium transition bg-graphiteLight text-gold whitespace-nowrap">
+                            Comparador Antes/Depois
+                        </button>
+                        <button id="btnViewFinal" class="px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-medium transition text-gray-400 hover:text-white whitespace-nowrap">
+                            Render Final
+                        </button>
+                    </div>
+                </div>
+            </div>
 
-  <script>
-    const DB_NAME = 'RenderPrintStudioDB';
-    const STORE = 'projects';
-    let db = null;
-    let projects = [];
-    let activeId = null;
-    let viewMode = 'compare';
+            <!-- Palco Principal -->
+            <div class="flex-1 flex items-center justify-center p-3 sm:p-4 lg:p-5 overflow-hidden relative min-w-0 min-h-0 bg-[radial-gradient(#1f242e_1px,transparent_1px)] [background-size:20px_20px]">
 
-    const el = (id) => document.getElementById(id);
+                <!-- Estado Vazio Inicial (Sem projeto de exemplo e sem botão de upload interno) -->
+                <div id="emptyStateStage" class="w-full max-w-md mx-auto flex flex-col items-center justify-center text-center p-6 sm:p-8 rounded-2xl border border-dashed border-borderSubtle bg-graphite/70 backdrop-blur-sm shadow-2xl">
+                    <div class="w-16 h-16 rounded-2xl bg-gold/10 border border-gold/30 flex items-center justify-center text-gold mb-4 shadow-inner">
+                        <i data-lucide="image-up" class="w-8 h-8"></i>
+                    </div>
+                    <h2 class="text-base font-semibold text-white mb-1.5">Nenhum projeto carregado</h2>
+                    <p class="text-xs text-gray-400 leading-relaxed">
+                        Tudo fica salvo automaticamente na memória do navegador até você baixar ou excluir.
+                    </p>
+                </div>
 
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          if (!req.result.objectStoreNames.contains(STORE)) {
-            req.result.createObjectStore(STORE, { keyPath: 'id' });
-          }
+                <!-- Container do Comparador Antes/Depois -->
+                <div id="compareContainer" class="hidden compare-container relative w-full h-full max-w-full max-h-full rounded-xl border border-borderSubtle shadow-2xl bg-graphite overflow-hidden">
+                    <!-- Imagem Final (Renderizada) -->
+                    <img id="imgAfter" src="" alt="Render Final" class="compare-after-img block">
+                    <!-- Camada de Iluminação Ambiente -->
+                    <div id="ambientOverlay" class="pointer-events-none absolute inset-0 z-[1] transition-colors duration-100"></div>
+
+                    <!-- Imagem Original (Antes) recortada -->
+                    <div id="compareBeforeWrap" class="compare-before-wrap">
+                        <img id="imgBefore" src="" alt="Print Original" class="compare-before-img">
+                        <span class="absolute top-3 left-3 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide bg-obsidian/85 text-gray-200 border border-borderSubtle backdrop-blur-sm">
+                            Antes
+                        </span>
+                    </div>
+
+                    <!-- Etiqueta Depois -->
+                    <span id="labelAfter" class="absolute top-3 right-3 z-[3] px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide bg-gold/90 text-obsidian shadow-sm">
+                        Depois
+                    </span>
+
+                    <!-- Divisor Arrastável -->
+                    <div id="compareHandle" class="compare-handle" title="Arraste para comparar">
+                        <div class="compare-handle-knob">
+                            <i data-lucide="chevrons-left-right" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+
+                    <!-- Overlay de Processamento -->
+                    <div id="renderOverlay" class="hidden absolute inset-0 z-30 bg-obsidian/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-gold/15 border border-gold/40 flex items-center justify-center text-gold mb-3 pulse-glow">
+                            <i data-lucide="sparkles" class="w-6 h-6"></i>
+                        </div>
+                        <p id="renderStatusText" class="text-xs sm:text-sm font-medium text-white mb-3">Processando renderização com IA...</p>
+                        <div class="w-full max-w-xs h-2 bg-graphiteLight rounded-full overflow-hidden border border-borderSubtle">
+                            <div id="renderProgressBar" class="h-full bg-gold transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+                        <span id="renderProgressPercent" class="text-[11px] font-mono text-gold mt-2">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra inferior de ação rápida do palco -->
+            <div class="h-14 bg-graphite border-t border-borderSubtle px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0">
+                <div class="hidden sm:flex items-center gap-2 text-[11px] text-gray-400 truncate">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-gold shrink-0"></i>
+                    <span class="truncate">Proporção, layout e objetos originais preservados</span>
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <button id="btnRenderAll" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-graphiteLight hover:bg-borderSubtle text-gray-200 border border-borderSubtle transition whitespace-nowrap">
+                        <i data-lucide="layers" class="w-3.5 h-3.5 text-gold"></i>
+                        <span>Renderizar Todos</span>
+                    </button>
+                    <button id="btnRenderProject" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-gold hover:bg-gold-hover text-obsidian shadow-md shadow-gold/15 transition whitespace-nowrap active:scale-95">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span>Renderizar Projeto</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== COLUNA DIREITA: AJUSTES & EXPORTAÇÃO ==================== -->
+        <aside class="w-full lg:w-64 xl:w-72 2xl:w-80 shrink-0 min-w-0 bg-graphite border-t lg:border-t-0 lg:border-l border-borderSubtle flex flex-col overflow-hidden">
+            <div class="px-4 py-3 border-b border-borderSubtle flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4 text-gold"></i>
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-gray-200">Ajustes de Luz e Cor</h2>
+                </div>
+                <button id="btnResetAdjustments" class="text-[11px] text-gray-400 hover:text-gold transition">
+                    Resetar Ajustes
+                </button>
+            </div>
+
+            <!-- Sliders em Tempo Real -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-4 min-h-0">
+                <!-- Brilho -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <label for="sliderBrightness" class="text-gray-300">Brilho</label>
+                        <span id="valBrightness" class="font-mono text-[11px] text-gold">100%</span>
+                    </div>
+                    <input type="range" id="sliderBrightness" min="50" max="160" value="100">
+                </div>
+
+                <!-- Intensidade da Iluminação do Ambiente -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <label for="sliderAmbient" class="text-gray-300">Iluminação do Ambiente</label>
+                        <span id="valAmbient" class="font-mono text-[11px] text-gold">0%</span>
+                    </div>
+                    <input type="range" id="sliderAmbient" min="-60" max="40" value="0">
+                </div>
+
+                <!-- Contraste -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <label for="sliderContrast" class="text-gray-300">Contraste</label>
+                        <span id="valContrast" class="font-mono text-[11px] text-gold">100%</span>
+                    </div>
+                    <input type="range" id="sliderContrast" min="60" max="160" value="100">
+                </div>
+
+                <!-- Luzes / Destaques -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <label for="sliderHighlights" class="text-gray-300">Luzes / Destaques</label>
+                        <span id="valHighlights" class="font-mono text-[11px] text-gold">100%</span>
+                    </div>
+                    <input type="range" id="sliderHighlights" min="60" max="140" value="100">
+                </div>
+
+                <!-- Sombras -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <label for="sliderShadows" class="text-gray-300">Sombras</label>
+                        <span id="valShadows" class="font-mono text-[11px] text-gold">100%</span>
+                    </div>
+                    <input type="range" id="sliderShadows" min="60" max="150" value="100">
+                </div>
+
+                <!-- Temperatura de Cor -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <label for="sliderTemp" class="text-gray-300">Temperatura (Frio/Quente)</label>
+                        <span id="valTemp" class="font-mono text-[11px] text-gold">0</span>
+                    </div>
+                    <input type="range" id="sliderTemp" min="-40" max="40" value="0">
+                </div>
+
+                <!-- Nitidez / Realismo -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <label for="sliderRealism" class="text-gray-300">Nitidez / Realismo</label>
+                        <span id="valRealism" class="font-mono text-[11px] text-gold">100%</span>
+                    </div>
+                    <input type="range" id="sliderRealism" min="70" max="150" value="100">
+                </div>
+            </div>
+
+            <!-- Exportação e Resolução -->
+            <div class="p-4 border-t border-borderSubtle bg-obsidian/40 space-y-3 shrink-0">
+                <div>
+                    <label for="resolutionSelect" class="block text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1.5">
+                        Resolução de Exportação
+                    </label>
+                    <select id="resolutionSelect" class="w-full bg-graphiteLight border border-borderSubtle rounded-lg px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-gold">
+                        <option value="1280">Baixa · 720p (1280px)</option>
+                        <option value="1920" selected>Média · 1080p (1920px)</option>
+                        <option value="3840">Alta · 4K (3840px)</option>
+                    </select>
+                </div>
+
+                <button id="btnDownload" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold bg-gold hover:bg-gold-hover text-obsidian shadow-lg shadow-gold/15 transition active:scale-95">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Baixar Imagem</span>
+                </button>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Toast de Notificação -->
+    <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-graphiteLight border border-gold/40 text-xs text-gray-100 shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2 max-w-[90vw] text-center">
+        Mensagem
+    </div>
+
+    <script>
+        // Inicializar ícones Lucide
+        lucide.createIcons();
+
+        // ==================== NOTIFICAÇÃO (TOAST) ====================
+        let toastTimeout = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3200);
+        }
+
+        // ==================== PERSISTÊNCIA LOCAL (INDEXEDDB) ====================
+        const DB_NAME = 'RenderPrintStudioDB';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'studioState';
+        let dbInstance = null;
+
+        function openDatabase() {
+            return new Promise((resolve, reject) => {
+                if (dbInstance) {
+                    resolve(dbInstance);
+                    return;
+                }
+                const req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME, { keyPath: 'key' });
+                    }
+                };
+                req.onsuccess = (e) => {
+                    dbInstance = e.target.result;
+                    resolve(dbInstance);
+                };
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function saveState() {
+            try {
+                const db = await openDatabase();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    tx.objectStore(STORE_NAME).put({
+                        key: 'current_project',
+                        prints: state.prints,
+                        activePrintId: state.activePrintId,
+                        adjustments: state.adjustments,
+                        resolution: resolutionSelect.value
+                    });
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (err) {
+                console.warn('Erro ao salvar estado no IndexedDB:', err);
+            }
+        }
+
+        async function loadState() {
+            try {
+                const db = await openDatabase();
+                return new Promise((resolve) => {
+                    const tx = db.transaction(STORE_NAME, 'readonly');
+                    const req = tx.objectStore(STORE_NAME).get('current_project');
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch (err) {
+                console.warn('Erro ao carregar estado do IndexedDB:', err);
+                return null;
+            }
+        }
+
+        async function clearDatabase() {
+            try {
+                const db = await openDatabase();
+                return new Promise((resolve) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    tx.objectStore(STORE_NAME).delete('current_project');
+                    tx.oncomplete = () => resolve();
+                });
+            } catch (err) {
+                console.warn('Erro ao limpar IndexedDB:', err);
+            }
+        }
+
+        // ==================== ESTADO INICIAL LIMPO ====================
+        const DEFAULT_ADJUSTMENTS = {
+            brightness: 100,
+            ambient: 0,
+            contrast: 100,
+            highlights: 100,
+            shadows: 100,
+            temp: 0,
+            realism: 100
         };
-        req.onsuccess = () => { db = req.result; resolve(db); };
-        req.onerror = () => reject(req.error);
-      });
-    }
 
-    async function saveProject(proj) {
-      if (!db) return;
-      const tx = db.transaction(STORE, 'readwrite');
-      tx.objectStore(STORE).put(proj);
-    }
-
-    async function loadProjects() {
-      if (!db) return [];
-      return new Promise((resolve) => {
-        const tx = db.transaction(STORE, 'readonly');
-        const req = tx.objectStore(STORE).getAll();
-        req.onsuccess = () => resolve(req.result || []);
-      });
-    }
-
-    function getActive() {
-      return projects.find((p) => p.id === activeId) || null;
-    }
-
-    function fileToDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve(r.result);
-        r.onerror = reject;
-        r.readAsDataURL(file);
-      });
-    }
-
-    async function addPrints(files) {
-      for (const file of files) {
-        if (!file.type.startsWith('image/')) continue;
-        const dataUrl = await fileToDataUrl(file);
-        const img = new Image();
-        await new Promise((res) => { img.onload = res; img.src = dataUrl; });
-        const proj = {
-          id: crypto.randomUUID(),
-          name: file.name,
-          width: img.naturalWidth,
-          height: img.naturalHeight,
-          originalSrc: dataUrl,
-          aiHistory: [dataUrl],
-          aiHistoryIndex: 0,
-          promptHistory: [],
-          pendingTextures: [],
-          promptText: '',
-          resolution: '1080',
-          brightness: 100,
-          ambient: 100,
-          contrast: 100
+        const state = {
+            prints: [],
+            activePrintId: null,
+            viewMode: 'split', // 'split' | 'final'
+            splitPercent: 50,
+            adjustments: { ...DEFAULT_ADJUSTMENTS },
+            isRendering: false
         };
-        projects.push(proj);
-        activeId = proj.id;
-        await saveProject(proj);
-      }
-      renderUI();
-    }
 
-    function currentRenderSrc(proj) {
-      if (!proj) return '';
-      return proj.aiHistory[proj.aiHistoryIndex] || proj.originalSrc;
-    }
+        // ==================== REFERÊNCIAS DOM ====================
+        const printsQueueList = document.getElementById('printsQueueList');
+        const printsCountBadge = document.getElementById('printsCountBadge');
+        const queueSummary = document.getElementById('queueSummary');
 
-    function filterCss(proj) {
-      const amb = (proj.ambient || 100) / 100;
-      const br = ((proj.brightness || 100) / 100) * amb;
-      const ct = (proj.contrast || 100) / 100;
-      return `brightness(${br.toFixed(2)}) contrast(${ct.toFixed(2)})`;
-    }
+        const aiPromptTextarea = document.getElementById('aiPromptTextarea');
+        const btnClearAiPrompt = document.getElementById('btnClearAiPrompt');
+        const promptSavedBadge = document.getElementById('promptSavedBadge');
+        const aiHistoryWrapper = document.getElementById('aiHistoryWrapper');
+        const aiPromptHistoryList = document.getElementById('aiPromptHistoryList');
+        const btnClearAiHistory = document.getElementById('btnClearAiHistory');
+        const inputAiTextures = document.getElementById('inputAiTextures');
+        const btnAddAiTexture = document.getElementById('btnAddAiTexture');
+        const aiTexturesCount = document.getElementById('aiTexturesCount');
+        const aiTexturesPreview = document.getElementById('aiTexturesPreview');
+        // ==================== SINCRONIZAÇÃO DE INSTRUÇÕES, HISTÓRICO E TEXTURAS DA IA ====================
+        function renderAiPromptHistory(active) {
+            if (!active || !Array.isArray(active.promptHistory) || active.promptHistory.length === 0) {
+                aiHistoryWrapper.classList.add('hidden');
+                aiHistoryWrapper.classList.remove('flex');
+                aiPromptHistoryList.innerHTML = '';
+                return;
+            }
+            aiHistoryWrapper.classList.remove('hidden');
+            aiHistoryWrapper.classList.add('flex');
+            aiPromptHistoryList.innerHTML = '';
 
-    function renderUI() {
-      const proj = getActive();
+            active.promptHistory.forEach((entry, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-start gap-1.5 px-2 py-1 rounded-md bg-graphiteLight/80 border border-borderSubtle text-[11px] text-gray-300';
+                const texCount = Array.isArray(entry.textures) ? entry.textures.length : (entry.textureCount || 0);
+                const textSafe = String(entry.text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                row.innerHTML = `
+                    <span class="text-[10px] font-mono text-gold shrink-0 mt-0.5">#${idx + 1}</span>
+                    <span class="flex-1 break-words leading-snug">${textSafe || '<em>Realismo padrão (sem texto)</em>'}</span>
+                    ${texCount > 0 ? `<span class="shrink-0 px-1.5 py-0.2 rounded bg-gold/15 text-gold text-[9px] font-mono" title="${texCount} textura(s) anexada(s)">+${texCount} tex</span>` : ''}
+                `;
+                aiPromptHistoryList.appendChild(row);
+            });
+            aiPromptHistoryList.scrollTop = aiPromptHistoryList.scrollHeight;
+        }
 
-      // Fila
-      const qList = el('queueList');
-      qList.innerHTML = '';
-      projects.forEach((p) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `w-full text-left px-2.5 py-2 rounded-lg text-xs truncate border ${p.id === activeId ? 'bg-zinc-800 border-[#d4af37] text-[#d4af37]' : 'bg-[#121316] border-zinc-800 text-zinc-300'}`;
-        btn.textContent = p.name;
-        btn.onclick = () => { activeId = p.id; renderUI(); };
-        qList.appendChild(btn);
-      });
+        function renderAiTexturesPreview(active) {
+            const list = active && Array.isArray(active.pendingTextures) ? active.pendingTextures : [];
+            btnAddAiTexture.disabled = !active;
+            aiTexturesCount.textContent = `${list.length} img`;
 
-      // Histórico de instruções
-      const hist = el('promptHistory');
-      hist.innerHTML = '';
-      if (proj && proj.promptHistory.length) {
-        proj.promptHistory.forEach((item) => {
-          const row = document.createElement('div');
-          row.className = 'text-zinc-300 border-b border-zinc-800/70 pb-1 last:border-0';
-          const badge = item.texturesCount ? ` <span class="text-[#d4af37]">+${item.texturesCount} tex</span>` : '';
-          row.innerHTML = `${item.text}${badge}`;
-          hist.appendChild(row);
+            if (!active || list.length === 0) {
+                aiTexturesPreview.classList.add('hidden');
+                aiTexturesPreview.classList.remove('flex');
+                aiTexturesPreview.innerHTML = '';
+                return;
+            }
+
+            aiTexturesPreview.classList.remove('hidden');
+            aiTexturesPreview.classList.add('flex');
+            aiTexturesPreview.innerHTML = '';
+
+            list.forEach((tex) => {
+                const wrap = document.createElement('div');
+                wrap.className = 'relative group w-11 h-11 rounded-lg overflow-hidden border border-gold/40 bg-obsidian shrink-0';
+                wrap.title = tex.name || 'Textura';
+                wrap.innerHTML = `
+                    <img src="${tex.src}" alt="${tex.name || 'Textura'}" class="w-full h-full object-cover">
+                    <button type="button" class="remove-tex-btn absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-obsidian/90 border border-borderSubtle text-gray-200 hover:text-red-400 flex items-center justify-center text-[10px] leading-none transition" title="Remover textura">
+                        ×
+                    </button>
+                `;
+                wrap.querySelector('.remove-tex-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    active.pendingTextures = active.pendingTextures.filter(t => t.id !== tex.id);
+                    renderAiTexturesPreview(active);
+                    saveState();
+                });
+                aiTexturesPreview.appendChild(wrap);
+            });
+        }
+
+        function syncAiPromptField() {
+            const active = state.prints.find(p => p.id === state.activePrintId);
+            aiPromptTextarea.value = active && active.aiPrompt ? active.aiPrompt : '';
+            aiPromptTextarea.disabled = !active;
+            aiPromptTextarea.placeholder = active
+                ? "Ex.: trocar o piso por porcelanato cinza acetinado, deixar a madeira da marcenaria mais escura..."
+                : "Selecione ou envie um print para adicionar instruções...";
+            const countWithPrompt = state.prints.filter(p => p.aiPrompt && p.aiPrompt.trim().length > 0).length;
+            promptSavedBadge.textContent = `${countWithPrompt} instrução(ões)`;
+            renderAiPromptHistory(active);
+            renderAiTexturesPreview(active);
+        }
+
+        btnClearAiHistory.addEventListener('click', () => {
+            const active = state.prints.find(p => p.id === state.activePrintId);
+            if (!active) return;
+            active.promptHistory = [];
+            renderAiPromptHistory(active);
+            saveState();
+            showToast('Histórico de instruções limpo.');
         });
-      }
 
-      // Texturas anexadas
-      const tList = el('textureList');
-      tList.innerHTML = '';
-      if (proj) {
-        el('aiPromptInput').value = proj.promptText || '';
-        (proj.pendingTextures || []).forEach((tex, idx) => {
-          const chip = document.createElement('div');
-          chip.className = 'relative w-11 h-11 rounded overflow-hidden border border-zinc-700';
-          chip.innerHTML = `<img src="${tex}" class="w-full h-full object-cover" /><button type="button" class="absolute top-0 right-0 bg-black/80 text-white text-[10px] px-1">×</button>`;
-          chip.querySelector('button').onclick = async () => {
-            proj.pendingTextures.splice(idx, 1);
-            await saveProject(proj);
-            renderUI();
-          };
-          tList.appendChild(chip);
+        btnAddAiTexture.addEventListener('click', () => {
+            const active = state.prints.find(p => p.id === state.activePrintId);
+            if (!active) {
+                showToast('Selecione ou envie um print antes de anexar texturas.');
+                return;
+            }
+            inputAiTextures.click();
         });
 
-        el('resolutionSelect').value = proj.resolution || '1080';
-        el('adjBrightness').value = proj.brightness ?? 100;
-        el('adjAmbient').value = proj.ambient ?? 100;
-        el('adjContrast').value = proj.contrast ?? 100;
-        el('valBrightness').textContent = `${proj.brightness ?? 100}%`;
-        el('valAmbient').textContent = `${proj.ambient ?? 100}%`;
-        el('valContrast').textContent = `${proj.contrast ?? 100}%`;
+        inputAiTextures.addEventListener('change', (e) => {
+            const active = state.prints.find(p => p.id === state.activePrintId);
+            if (!active || !e.target.files || e.target.files.length === 0) return;
+            const imageFiles = Array.from(e.target.files).filter(f => f.type.startsWith('image/'));
+            if (imageFiles.length === 0) {
+                showToast('Selecione imagens válidas (PNG, JPG ou WEBP).');
+                e.target.value = '';
+                return;
+            }
+            if (!Array.isArray(active.pendingTextures)) {
+                active.pendingTextures = [];
+            }
+            let loaded = 0;
+            imageFiles.forEach((file, idx) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    active.pendingTextures.push({
+                        id: 'tex-' + Date.now() + '-' + idx,
+                        name: file.name,
+                        src: ev.target.result
+                    });
+                    loaded++;
+                    if (loaded === imageFiles.length) {
+                        renderAiTexturesPreview(active);
+                        saveState();
+                        showToast(`${imageFiles.length} textura(s) anexada(s) à instrução!`);
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+            e.target.value = '';
+        });
 
-        el('emptyStage').classList.add('hidden');
-        el('compareWrap').classList.remove('hidden');
-        el('imgBefore').src = proj.originalSrc;
-        el('imgAfter').src = currentRenderSrc(proj);
-        const css = filterCss(proj);
-        el('imgAfter').style.filter = css;
-        el('beforeClip').style.display = viewMode === 'compare' ? 'block' : 'none';
-        el('compareSlider').style.display = viewMode === 'compare' ? 'block' : 'none';
+        aiPromptTextarea.addEventListener('input', () => {
+            const active = state.prints.find(p => p.id === state.activePrintId);
+            if (!active) return;
+            active.aiPrompt = aiPromptTextarea.value;
+            const countWithPrompt = state.prints.filter(p => p.aiPrompt && p.aiPrompt.trim().length > 0).length;
+            promptSavedBadge.textContent = `${countWithPrompt} instrução(ões)`;
+            saveState();
+        });
 
-        el('btnUndo').disabled = proj.aiHistoryIndex <= 0;
-        el('btnRedo').disabled = proj.aiHistoryIndex >= proj.aiHistory.length - 1;
-        el('btnDownload').disabled = false;
-      } else {
-        el('aiPromptInput').value = '';
-        el('emptyStage').classList.remove('hidden');
-        el('compareWrap').classList.add('hidden');
-        el('btnUndo').disabled = true;
-        el('btnRedo').disabled = true;
-        el('btnDownload').disabled = true;
-      }
-    }
+        btnClearAiPrompt.addEventListener('click', () => {
+            const active = state.prints.find(p => p.id === state.activePrintId);
+            if (!active) return;
+            active.aiPrompt = '';
+            syncAiPromptField();
+            saveState();
+            showToast('Instruções limpas para este print.');
+        });
 
-    el('fileInput').addEventListener('change', (e) => addPrints(e.target.files));
-    el('dropZone').addEventListener('dragover', (e) => e.preventDefault());
-    el('dropZone').addEventListener('drop', (e) => { e.preventDefault(); addPrints(e.dataTransfer.files); });
+        // ==================== FILA DE PRINTS ====================
+        function renderPrintsQueue() {
+            printsCountBadge.textContent = state.prints.length;
+            queueSummary.textContent = `${state.prints.length} ${state.prints.length === 1 ? 'imagem' : 'imagens'}`;
+            printsQueueList.innerHTML = '';
 
-    el('textureInput').addEventListener('change', async (e) => {
-      const proj = getActive();
-      if (!proj) return;
-      for (const f of e.target.files) {
-        if (!f.type.startsWith('image/')) continue;
-        proj.pendingTextures.push(await fileToDataUrl(f));
-      }
-      await saveProject(proj);
-      renderUI();
-    });
+            if (state.prints.length === 0) {
+                printsQueueList.innerHTML = '';
+                return;
+            }
 
-    el('aiPromptInput').addEventListener('input', async (e) => {
-      const proj = getActive();
-      if (!proj) return;
-      proj.promptText = e.target.value;
-      await saveProject(proj);
-    });
+            state.prints.forEach(item => {
+                const isActive = item.id === state.activePrintId;
+                const badgeClass = item.status === 'Pronto'
+                    ? 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30'
+                    : item.status === 'Renderizando'
+                    ? 'text-gold bg-gold/10 border-gold/30'
+                    : item.status === 'Erro'
+                    ? 'text-red-400 bg-red-400/10 border-red-400/30'
+                    : 'text-gray-400 bg-borderSubtle border-transparent';
 
-    el('btnClearHistory').addEventListener('click', async () => {
-      const proj = getActive();
-      if (!proj) return;
-      proj.promptHistory = [];
-      await saveProject(proj);
-      renderUI();
-    });
+                const card = document.createElement('div');
+                card.className = `flex items-center gap-2.5 p-2 rounded-xl border cursor-pointer transition ${
+                    isActive ? 'bg-graphiteLight border-gold/60 shadow-md' : 'bg-obsidian/40 border-borderSubtle hover:border-gray-600'
+                }`;
+                card.innerHTML = `
+                    <img src="${item.src}" alt="${item.name}" class="w-12 h-9 object-cover rounded-lg border border-borderSubtle shrink-0 bg-obsidian">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-medium text-gray-200 truncate">${item.name}</p>
+                        <span class="inline-block mt-0.5 px-1.5 py-0.2 text-[10px] rounded border ${badgeClass}">${item.status}</span>
+                    </div>
+                    <button class="delete-print-btn p-1.5 text-gray-500 hover:text-red-400 transition shrink-0" title="Excluir print">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                `;
 
-    el('btnUndo').addEventListener('click', async () => {
-      const proj = getActive();
-      if (!proj || proj.aiHistoryIndex <= 0) return;
-      proj.aiHistoryIndex -= 1;
-      await saveProject(proj);
-      renderUI();
-    });
+                card.addEventListener('click', (e) => {
+                    if (e.target.closest('.delete-print-btn')) return;
+                    state.activePrintId = item.id;
+                    updateActivePreview();
+                    renderPrintsQueue();
+                    saveState();
+                });
 
-    el('btnRedo').addEventListener('click', async () => {
-      const proj = getActive();
-      if (!proj || proj.aiHistoryIndex >= proj.aiHistory.length - 1) return;
-      proj.aiHistoryIndex += 1;
-      await saveProject(proj);
-      renderUI();
-    });
+                card.querySelector('.delete-print-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    state.prints = state.prints.filter(p => p.id !== item.id);
+                    if (state.activePrintId === item.id) {
+                        state.activePrintId = state.prints.length > 0 ? state.prints[0].id : null;
+                    }
+                    renderPrintsQueue();
+                    updateActivePreview();
+                    saveState();
+                    showToast('Print removido da memória.');
+                });
 
-    el('btnViewCompare').addEventListener('click', () => { viewMode = 'compare'; renderUI(); });
-    el('btnViewFinal').addEventListener('click', () => { viewMode = 'final'; renderUI(); });
-    el('compareSlider').addEventListener('input', (e) => {
-      el('beforeClip').style.width = `${e.target.value}%`;
-    });
+                printsQueueList.appendChild(card);
+            });
+            lucide.createIcons();
+        }
 
-    ['adjBrightness', 'adjAmbient', 'adjContrast', 'resolutionSelect'].forEach((id) => {
-      el(id).addEventListener('input', async () => {
-        const proj = getActive();
-        if (!proj) return;
-        proj.brightness = Number(el('adjBrightness').value);
-        proj.ambient = Number(el('adjAmbient').value);
-        proj.contrast = Number(el('adjContrast').value);
-        proj.resolution = el('resolutionSelect').value;
-        await saveProject(proj);
-        renderUI();
-      });
-    });
+        // ==================== COMPARADOR & PREVIEW ====================
+        function syncBeforeImageWidth() {
+            if (!compareContainer.classList.contains('hidden')) {
+                const rect = compareContainer.getBoundingClientRect();
+                if (rect.width > 0 && rect.height > 0) {
+                    imgBefore.style.width = `${rect.width}px`;
+                    imgBefore.style.height = `${rect.height}px`;
+                }
+            }
+        }
 
-    el('btnRender').addEventListener('click', async () => {
-      const proj = getActive();
-      if (!proj) { el('renderStatus').textContent = 'Envie um print primeiro.'; return; }
-      const text = (el('aiPromptInput').value || '').trim();
-      const texCount = (proj.pendingTextures || []).length;
-      proj.promptHistory.push({ text: text || 'Realismo fiel dos materiais existentes', texturesCount: texCount });
-      proj.promptText = '';
-      el('renderStatus').textContent = 'Renderizando...';
+        const resizeObserver = new ResizeObserver(() => {
+            syncBeforeImageWidth();
+        });
+        resizeObserver.observe(compareContainer);
 
-      // Fallback local inteligente caso não haja chave/proxy de API configurado
-      const baseSrc = currentRenderSrc(proj);
-      const img = new Image();
-      await new Promise((res) => { img.onload = res; img.src = baseSrc; });
-      const canvas = document.createElement('canvas');
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-      const ctx = canvas.getContext('2d');
-      ctx.filter = 'contrast(1.06) saturate(1.08)';
-      ctx.drawImage(img, 0, 0);
-      const result = canvas.toDataURL('image/png');
+        function setSplitPosition(percent) {
+            const clamped = Math.max(0, Math.min(100, percent));
+            state.splitPercent = clamped;
+            compareBeforeWrap.style.width = `${clamped}%`;
+            compareHandle.style.left = `${clamped}%`;
+        }
 
-      proj.aiHistory = proj.aiHistory.slice(0, proj.aiHistoryIndex + 1);
-      proj.aiHistory.push(result);
-      proj.aiHistoryIndex = proj.aiHistory.length - 1;
-      proj.pendingTextures = [];
-      await saveProject(proj);
-      el('renderStatus').textContent = 'Render concluído.';
-      renderUI();
-    });
+        let isDraggingSplit = false;
+        function updateSplitFromClientX(clientX) {
+            const rect = compareContainer.getBoundingClientRect();
+            if (rect.width === 0) return;
+            const pct = ((clientX - rect.left) / rect.width) * 100;
+            setSplitPosition(pct);
+        }
 
-    el('btnDownload').addEventListener('click', async () => {
-      const proj = getActive();
-      if (!proj) return;
-      const src = currentRenderSrc(proj);
-      const img = new Image();
-      await new Promise((res) => { img.onload = res; img.src = src; });
-      const targetLong = Number(proj.resolution || 1080);
-      const scale = targetLong / Math.max(img.naturalWidth, img.naturalHeight);
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(img.naturalWidth * scale);
-      canvas.height = Math.round(img.naturalHeight * scale);
-      const ctx = canvas.getContext('2d');
-      ctx.filter = filterCss(proj);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        compareHandle.addEventListener('mousedown', () => { isDraggingSplit = true; });
+        compareContainer.addEventListener('mousedown', (e) => {
+            if (state.viewMode !== 'split') return;
+            isDraggingSplit = true;
+            updateSplitFromClientX(e.clientX);
+        });
+        window.addEventListener('mousemove', (e) => {
+            if (!isDraggingSplit) return;
+            updateSplitFromClientX(e.clientX);
+        });
+        window.addEventListener('mouseup', () => { isDraggingSplit = false; });
 
-      const a = document.createElement('a');
-      a.href = canvas.toDataURL('image/png');
-      a.download = `${proj.name.replace(/\.[^.]+$/, '')}-render-${targetLong}p.png`;
-      a.click();
-    });
+        compareContainer.addEventListener('touchstart', (e) => {
+            if (state.viewMode !== 'split') return;
+            isDraggingSplit = true;
+            if (e.touches[0]) updateSplitFromClientX(e.touches[0].clientX);
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+            if (!isDraggingSplit || !e.touches[0]) return;
+            updateSplitFromClientX(e.touches[0].clientX);
+        }, { passive: true });
+        window.addEventListener('touchend', () => { isDraggingSplit = false; });
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
+        // Alternador Comparador / Render Final
+        const btnViewSplit = document.getElementById('btnViewSplit');
+        const btnViewFinal = document.getElementById('btnViewFinal');
 
-    (async () => {
-      await openDB();
-      projects = await loadProjects();
-      if (projects.length) activeId = projects[projects.length - 1].id;
-      renderUI();
-    })();
-  </script>
+        function applyViewMode(mode) {
+            state.viewMode = mode;
+            if (mode === 'split') {
+                btnViewSplit.className = 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-medium transition bg-graphiteLight text-gold whitespace-nowrap';
+                btnViewFinal.className = 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-medium transition text-gray-400 hover:text-white whitespace-nowrap';
+                compareBeforeWrap.classList.remove('hidden');
+                compareHandle.classList.remove('hidden');
+                labelAfter.textContent = 'Depois';
+                setSplitPosition(state.splitPercent);
+            } else {
+                btnViewFinal.className = 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-medium transition bg-graphiteLight text-gold whitespace-nowrap';
+                btnViewSplit.className = 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-medium transition text-gray-400 hover:text-white whitespace-nowrap';
+                compareBeforeWrap.classList.add('hidden');
+                compareHandle.classList.add('hidden');
+                labelAfter.textContent = 'Render Final';
+            }
+        }
+
+        btnViewSplit.addEventListener('click', () => applyViewMode('split'));
+        btnViewFinal.addEventListener('click', () => applyViewMode('final'));
+
+        function computeCanvasFilterString() {
+            const { brightness, contrast, highlights, shadows, temp, realism } = state.adjustments;
+            const b = Math.round((brightness * highlights) / 100);
+            const c = Math.round((contrast * realism) / 100);
+            const s = Math.round(shadows);
+            const sepia = temp > 0 ? Math.min(40, temp) : 0;
+            const hue = temp < 0 ? temp * 0.8 : 0;
+            return `brightness(${b}%) contrast(${c}%) saturate(${s}%) sepia(${sepia}%) hue-rotate(${hue}deg)`;
+        }
+
+        function applyAdjustmentsToPreview() {
+            document.getElementById('valBrightness').textContent = `${state.adjustments.brightness}%`;
+            document.getElementById('valAmbient').textContent = `${state.adjustments.ambient}%`;
+            document.getElementById('valContrast').textContent = `${state.adjustments.contrast}%`;
+            document.getElementById('valHighlights').textContent = `${state.adjustments.highlights}%`;
+            document.getElementById('valShadows').textContent = `${state.adjustments.shadows}%`;
+            document.getElementById('valTemp').textContent = `${state.adjustments.temp}`;
+            document.getElementById('valRealism').textContent = `${state.adjustments.realism}%`;
+
+            imgAfter.style.filter = computeCanvasFilterString();
+
+            if (state.adjustments.ambient < 0) {
+                ambientOverlay.style.backgroundColor = `rgba(0, 0, 0, ${Math.min(0.65, Math.abs(state.adjustments.ambient) / 100)})`;
+            } else if (state.adjustments.ambient > 0) {
+                ambientOverlay.style.backgroundColor = `rgba(255, 248, 230, ${Math.min(0.25, state.adjustments.ambient / 160)})`;
+            } else {
+                ambientOverlay.style.backgroundColor = 'transparent';
+            }
+        }
+
+        function updateUndoRedoButtons() {
+            const active = state.prints.find(p => p.id === state.activePrintId);
+            if (!active || !Array.isArray(active.aiHistory) || active.aiHistory.length === 0) {
+                btnUndoAi.disabled = true;
+                btnRedoAi.disabled = true;
+                return;
+            }
+            const idx = typeof active.aiHistoryIndex === 'number' ? active.aiHistoryIndex : active.aiHistory.length - 1;
+            btnUndoAi.disabled = idx <= 0;
+            btnRedoAi.disabled = idx >= active.aiHistory.length - 1;
+        }
+
+        btnUndoAi.addEventListener('click', () => {
+            const active = state.prints.find(p => p.id === state.activePrintId);
+            if (!active || !Array.isArray(active.aiHistory) || active.aiHistory.length === 0) return;
+            const currentIdx = typeof active.aiHistoryIndex === 'number' ? active.aiHistoryIndex : active.aiHistory.length - 1;
+            if (currentIdx <= 0) return;
+            active.aiHistoryIndex = currentIdx - 1;
+            active.renderedSrc = active.aiHistory[active.aiHistoryIndex];
+            active.status = active.aiHistoryIndex === 0 && !active.renderedSrc ? 'Aguardando' : 'Pronto';
+            updateActivePreview();
+            renderPrintsQueue();
+            saveState();
+            showToast('Ajuste da IA desfeito.');
+        });
+
+        btnRedoAi.addEventListener('click', () => {
+            const active = state.prints.find(p => p.id === state.activePrintId);
+            if (!active || !Array.isArray(active.aiHistory) || active.aiHistory.length === 0) return;
+            const currentIdx = typeof active.aiHistoryIndex === 'number' ? active.aiHistoryIndex : active.aiHistory.length - 1;
+            if (currentIdx >= active.aiHistory.length - 1) return;
+            active.aiHistoryIndex = currentIdx + 1;
+            active.renderedSrc = active.aiHistory[active.aiHistoryIndex];
+            active.status = 'Pronto';
+            updateActivePreview();
+            renderPrintsQueue();
+            saveState();
+            showToast('Ajuste da IA refeito.');
+        });
+
+        function updateActivePreview() {
+            const active = state.prints.find(p => p.id === state.activePrintId);
+            if (!active) {
+                compareContainer.classList.add('hidden');
+                emptyStateStage.classList.remove('hidden');
+                imgBefore.src = '';
+                imgAfter.src = '';
+                activeImageName.textContent = 'Nenhum print selecionado';
+                activeImageName.className = 'text-xs font-medium text-gray-400 truncate';
+                activeImageTag.textContent = 'Aguardando';
+                activeImageTag.className = 'hidden sm:inline-block px-2 py-0.5 text-[10px] rounded bg-borderSubtle text-gray-400 border border-borderSubtle shrink-0';
+                activeStatusDot.className = 'w-2 h-2 rounded-full bg-gray-500 shrink-0';
+                syncAiPromptField();
+                updateUndoRedoButtons();
+                return;
+            }
+
+            emptyStateStage.classList.add('hidden');
+            compareContainer.classList.remove('hidden');
+            imgBefore.src = active.src;
+            imgAfter.src = active.renderedSrc || active.src;
+
+            activeImageName.textContent = active.name;
+            activeImageName.className = 'text-xs font-medium text-gray-200 truncate';
+            activeImageTag.textContent = active.status === 'Pronto' ? 'Renderizado' : active.status;
+            activeImageTag.className = active.status === 'Erro'
+                ? 'hidden sm:inline-block px-2 py-0.5 text-[10px] rounded bg-red-400/15 text-red-400 border border-red-400/30 shrink-0'
+                : 'hidden sm:inline-block px-2 py-0.5 text-[10px] rounded bg-gold/15 text-gold border border-gold/30 shrink-0';
+            activeStatusDot.className = active.status === 'Pronto'
+                ? 'w-2 h-2 rounded-full bg-emerald-400 shrink-0'
+                : active.status === 'Erro'
+                ? 'w-2 h-2 rounded-full bg-red-400 shrink-0'
+                : 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+
+            syncBeforeImageWidth();
+            applyViewMode(state.viewMode);
+            applyAdjustmentsToPreview();
+            syncAiPromptField();
+            updateUndoRedoButtons();
+        }
+
+        // ==================== LISTENERS DE SLIDERS ====================
+        [
+            [sliderBrightness, 'brightness'],
+            [sliderAmbient, 'ambient'],
+            [sliderContrast, 'contrast'],
+            [sliderHighlights, 'highlights'],
+            [sliderShadows, 'shadows'],
+            [sliderTemp, 'temp'],
+            [sliderRealism, 'realism']
+        ].forEach(([el, key]) => {
+            el.addEventListener('input', () => {
+                state.adjustments[key] = Number(el.value);
+                applyAdjustmentsToPreview();
+                saveState();
+            });
+        });
+
+        document.getElementById('btnResetAdjustments').addEventListener('click', () => {
+            state.adjustments = { ...DEFAULT_ADJUSTMENTS };
+            sliderBrightness.value = DEFAULT_ADJUSTMENTS.brightness;
+            sliderAmbient.value = DEFAULT_ADJUSTMENTS.ambient;
+            sliderContrast.value = DEFAULT_ADJUSTMENTS.contrast;
+            sliderHighlights.value = DEFAULT_ADJUSTMENTS.highlights;
+            sliderShadows.value = DEFAULT_ADJUSTMENTS.shadows;
+            sliderTemp.value = DEFAULT_ADJUSTMENTS.temp;
+            sliderRealism.value = DEFAULT_ADJUSTMENTS.realism;
+            applyAdjustmentsToPreview();
+            saveState();
+            showToast('Ajustes resetados para o padrão.');
+        });
+
+        // ==================== UPLOAD DE PRINTS ====================
+        const dropZonePrints = document.getElementById('dropZonePrints');
+        const inputPrints = document.getElementById('inputPrints');
+
+        dropZonePrints.addEventListener('click', () => inputPrints.click());
+
+        dropZonePrints.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZonePrints.classList.add('border-gold', 'bg-gold/10');
+        });
+        dropZonePrints.addEventListener('dragleave', () => {
+            dropZonePrints.classList.remove('border-gold', 'bg-gold/10');
+        });
+        dropZonePrints.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZonePrints.classList.remove('border-gold', 'bg-gold/10');
+            handlePrintFiles(e.dataTransfer.files);
+        });
+        inputPrints.addEventListener('change', (e) => {
+            handlePrintFiles(e.target.files);
+            e.target.value = '';
+        });
+
+        function handlePrintFiles(files) {
+            if (!files || files.length === 0) return;
+            const imageFiles = Array.from(files).filter(f => f.type.startsWith('image/'));
+            if (imageFiles.length === 0) {
+                showToast('Selecione arquivos de imagem válidos (PNG, JPG ou WEBP).');
+                return;
+            }
+
+            let loaded = 0;
+            imageFiles.forEach((file, idx) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const id = 'print-' + Date.now() + '-' + idx;
+                    state.prints.unshift({
+                        id,
+                        name: file.name,
+                        src: ev.target.result,
+                        renderedSrc: null,
+                        aiHistory: [],
+                        aiHistoryIndex: -1,
+                        aiPrompt: '',
+                        promptHistory: [],
+                        pendingTextures: [],
+                        status: 'Aguardando'
+                    });
+                    state.activePrintId = id;
+                    loaded++;
+                    if (loaded === imageFiles.length) {
+                        renderPrintsQueue();
+                        updateActivePreview();
+                        saveState();
+                        showToast(`${imageFiles.length} print(s) adicionado(s) e salvo(s) na memória!`);
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ==================== RENDERIZAÇÃO REAL VIA IA (GEMINI 3.1 FLASH IMAGE) ====================
+        function parseDataUrl(dataUrl) {
+            const match = String(dataUrl).match(/^data:([^;]+);base64,(.+)$/);
+            if (!match) {
+                return { mimeType: 'image/png', data: dataUrl };
+            }
+            return { mimeType: match[1], data: match[2] };
+        }
+
+        function buildRenderPrompt(printItem) {
+            const resolutionMap = {
+                '1280': '720p HD (1280px width)',
+                '1920': '1080p Full HD (1920px width)',
+                '3840': '4K Ultra HD (3840px width)'
+            };
+            const resLabel = resolutionMap[resolutionSelect.value] || '1080p Full HD';
+
+            const ambientVal = state.adjustments.ambient;
+            let lightingDesc = 'Balanced, natural architectural daylight combined with subtle warm interior artificial lighting.';
+            if (ambientVal < -10) {
+                lightingDesc = 'Moody, dimmed interior ambient lighting with soft realistic shadows and warm accent lights.';
+            } else if (ambientVal > 10) {
+                lightingDesc = 'Bright, airy natural daylight illuminating the entire interior evenly.';
+            }
+
+            const userInstructions = (printItem && printItem.aiPrompt ? printItem.aiPrompt : '').trim();
+            const textures = printItem && Array.isArray(printItem.pendingTextures) ? printItem.pendingTextures : [];
+
+            const texturesBlock = textures.length > 0
+                ? `ATTACHED REFERENCE TEXTURE IMAGES (${textures.length}):\n` +
+                  textures.map((t, i) => `- Reference Image #${i + 2}: "${t.name || 'texture'}"`).join('\n') +
+                  '\nApply these attached reference texture images STRICTLY and ONLY to the exact surfaces or objects specified by the user instructions below. Do not apply them anywhere else.'
+                : 'ATTACHED REFERENCE TEXTURE IMAGES: None.';
+
+            const instructionsBlock = userInstructions
+                ? `USER EXPLICIT INSTRUCTIONS (in Portuguese — FOLLOW WITH 100% OBEDIENCE):\n"${userInstructions}"\nAPPLY ONLY what the user explicitly requested above. Do NOT change any other object, color, material, layout, or element that was not mentioned.`
+                : 'USER EXPLICIT INSTRUCTIONS: None. Do NOT change any object, color, layout, or design — ONLY enhance photorealism of the existing materials and lighting.';
+
+            return [
+                'TASK: Act as an ultra-obedient, selective architectural rendering engine. Transform the FIRST image (the original 3D architectural screenshot) into a hyper-realistic architectural photograph.',
+                'ZERO-HALLUCINATION / STRICT PRESERVATION RULE:\n- Keep EXACTLY 100% of the same aspect ratio, framing, dimensions, perspective, camera angle, walls, doors, windows, furniture, and every single object present in the original screenshot.\n- DO NOT add, DO NOT remove, DO NOT move, DO NOT redesign, and DO NOT complete ANY furniture, decor, object, or architectural element that the user did not explicitly request.\n- DO NOT alter any unmentioned area or object.',
+                'SELECTIVE MATERIAL REALISM ONLY: Recognize the existing materials already visible in the scene — glass (vidro), millwork/cabinetry (marcenaria), stone (pedra), wood (madeira), plastic (plástico), fabric (tecido), metal (metal), plants and organic elements (plantas e elementos orgânicos) — and render ONLY their photorealism, surface textures, reflections, global illumination, ambient occlusion, and soft natural shadows.',
+                texturesBlock,
+                instructionsBlock,
+                `TARGET QUALITY: ${resLabel}, crisp photorealistic architectural photography.`,
+                `LIGHTING: ${lightingDesc}`,
+                'Output ONLY the final photorealistic rendered image preserving 100% of the exact original layout and aspect ratio.'
+            ].join('\n\n');
+        }
+
+        async function fetchWithTimeoutAndBackoff(url, options, timeoutMs = 90000, maxRetries = 2) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), timeoutMs);
+                try {
+                    const response = await fetch(url, { ...options, signal: controller.signal });
+                    clearTimeout(timer);
+                    if (response.ok) return response;
+                    if (attempt < maxRetries && (response.status === 429 || response.status >= 500)) {
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    const errText = await response.text().catch(() => '');
+                    throw new Error(`HTTP ${response.status}: ${errText || response.statusText}`);
+                } catch (err) {
+                    clearTimeout(timer);
+                    if (err.name === 'AbortError') {
+                        throw new Error('Tempo limite excedido ao aguardar resposta da IA.');
+                    }
+                    if (attempt >= maxRetries) throw err;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function renderSinglePrintWithAI(printItem) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+
+            const { mimeType, data } = parseDataUrl(printItem.src);
+            const parts = [
+                { text: buildRenderPrompt(printItem) },
+                { inlineData: { mimeType, data } }
+            ];
+
+            // Envia as imagens de referência de textura anexadas como partes inlineData adicionais
+            const textures = Array.isArray(printItem.pendingTextures) ? printItem.pendingTextures : [];
+            textures.forEach((tex) => {
+                if (tex && tex.src) {
+                    const parsedTex = parseDataUrl(tex.src);
+                    parts.push({
+                        inlineData: {
+                            mimeType: parsedTex.mimeType,
+                            data: parsedTex.data
+                        }
+                    });
+                }
+            });
+
+            const payload = {
+                contents: [{
+                    role: 'user',
+                    parts
+                }],
+                generationConfig: {
+                    responseModalities: ['TEXT', 'IMAGE']
+                }
+            };
+
+            const response = await fetchWithTimeoutAndBackoff(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+            const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData && p.inlineData.data);
+            if (!part) {
+                throw new Error('A IA não retornou uma imagem renderizada.');
+            }
+            return `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
+        }
+
+        async function runRenderWithAI(targetPrints) {
+            if (state.isRendering) return;
+            if (!targetPrints || targetPrints.length === 0) {
+                showToast('Envie pelo menos um print para renderizar.');
+                return;
+            }
+
+            state.isRendering = true;
+            const btnRenderProject = document.getElementById('btnRenderProject');
+            const btnRenderAll = document.getElementById('btnRenderAll');
+            btnRenderProject.disabled = true;
+            btnRenderAll.disabled = true;
+
+            targetPrints.forEach(p => { p.status = 'Renderizando'; });
+            renderPrintsQueue();
+            renderOverlay.classList.remove('hidden');
+
+            let successCount = 0;
+            for (let idx = 0; idx < targetPrints.length; idx++) {
+                const item = targetPrints[idx];
+                const basePct = Math.round(((idx) / targetPrints.length) * 100);
+                renderProgressBar.style.width = `${Math.max(15, basePct)}%`;
+                renderProgressPercent.textContent = `${Math.max(15, basePct)}%`;
+                renderStatusText.textContent = `Renderizando "${item.name}" com IA (${idx + 1}/${targetPrints.length})...`;
+
+                try {
+                    const renderedDataUrl = await renderSinglePrintWithAI(item);
+                    if (!Array.isArray(item.aiHistory)) {
+                        item.aiHistory = [];
+                        item.aiHistoryIndex = -1;
+                    }
+                    // Se o usuário desfez alguns passos antes de gerar novo render, corta o histórico à frente
+                    if (item.aiHistoryIndex >= 0 && item.aiHistoryIndex < item.aiHistory.length - 1) {
+                        item.aiHistory = item.aiHistory.slice(0, item.aiHistoryIndex + 1);
+                    }
+                    item.aiHistory.push(renderedDataUrl);
+                    item.aiHistoryIndex = item.aiHistory.length - 1;
+                    item.renderedSrc = renderedDataUrl;
+                    item.status = 'Pronto';
+
+                    // Registra o pedido no histórico de instruções deste print
+                    if (!Array.isArray(item.promptHistory)) {
+                        item.promptHistory = [];
+                    }
+                    const texCount = Array.isArray(item.pendingTextures) ? item.pendingTextures.length : 0;
+                    const trimmedPrompt = (item.aiPrompt || '').trim();
+                    if (trimmedPrompt.length > 0 || texCount > 0) {
+                        item.promptHistory.push({
+                            text: trimmedPrompt,
+                            textureCount: texCount,
+                            timestamp: Date.now()
+                        });
+                    }
+                    successCount++;
+                } catch (err) {
+                    console.error('Erro ao renderizar com IA:', err);
+                    item.status = 'Erro';
+                    showToast(`Erro em "${item.name}": ${err.message}`);
+                }
+
+                renderPrintsQueue();
+                if (state.activePrintId === item.id) {
+                    updateActivePreview();
+                }
+                await saveState();
+            }
+
+            renderProgressBar.style.width = '100%';
+            renderProgressPercent.textContent = '100%';
+            setTimeout(() => {
+                renderOverlay.classList.add('hidden');
+                state.isRendering = false;
+                btnRenderProject.disabled = false;
+                btnRenderAll.disabled = false;
+                if (successCount > 0) {
+                    showToast(`${successCount} imagem(ns) renderizada(s) com IA e salva(s) na memória!`);
+                }
+            }, 300);
+        }
+
+        document.getElementById('btnRenderProject').addEventListener('click', () => {
+            const active = state.prints.find(p => p.id === state.activePrintId);
+            runRenderWithAI(active ? [active] : []);
+        });
+
+        document.getElementById('btnRenderAll').addEventListener('click', () => {
+            runRenderWithAI(state.prints);
+        });
+
+        // ==================== EXPORTAÇÃO REAL VIA HTML5 CANVAS (PROPORÇÃO EXATA) ====================
+        function exportActiveImage() {
+            const active = state.prints.find(p => p.id === state.activePrintId);
+            if (!active) {
+                showToast('Nenhum print selecionado para baixar.');
+                return;
+            }
+
+            const targetWidth = Number(resolutionSelect.value) || 1920;
+            const origImg = new Image();
+            origImg.onload = () => {
+                const origRatio = origImg.naturalHeight / origImg.naturalWidth;
+                const canvas = document.createElement('canvas');
+                canvas.width = targetWidth;
+                canvas.height = Math.round(targetWidth * origRatio);
+                const ctx = canvas.getContext('2d');
+
+                const drawAndDownload = (sourceImg) => {
+                    ctx.filter = computeCanvasFilterString();
+                    ctx.drawImage(sourceImg, 0, 0, canvas.width, canvas.height);
+
+                    ctx.filter = 'none';
+                    if (state.adjustments.ambient < 0) {
+                        ctx.fillStyle = `rgba(0, 0, 0, ${Math.min(0.65, Math.abs(state.adjustments.ambient) / 100)})`;
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    } else if (state.adjustments.ambient > 0) {
+                        ctx.fillStyle = `rgba(255, 248, 230, ${Math.min(0.25, state.adjustments.ambient / 160)})`;
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    }
+
+                    const baseName = active.name.replace(/\.[^/.]+$/, '');
+                    const link = document.createElement('a');
+                    link.download = `${baseName}_render_${targetWidth}px.png`;
+                    link.href = canvas.toDataURL('image/png', 0.95);
+                    link.click();
+                    showToast(`Imagem exportada em ${canvas.width}x${canvas.height}px!`);
+                };
+
+                if (active.renderedSrc) {
+                    const renderImg = new Image();
+                    renderImg.onload = () => drawAndDownload(renderImg);
+                    renderImg.onerror = () => drawAndDownload(origImg);
+                    renderImg.src = active.renderedSrc;
+                } else {
+                    drawAndDownload(origImg);
+                }
+            };
+            origImg.onerror = () => {
+                showToast('Não foi possível carregar a imagem para exportação.');
+            };
+            origImg.src = active.src;
+        }
+
+        document.getElementById('btnDownload').addEventListener('click', exportActiveImage);
+
+        resolutionSelect.addEventListener('change', () => {
+            saveState();
+        });
+
+        // ==================== INICIALIZAÇÃO ====================
+        async function initApp() {
+            const saved = await loadState();
+            if (saved) {
+                state.prints = Array.isArray(saved.prints) ? saved.prints : [];
+                state.activePrintId = saved.activePrintId || (state.prints[0] ? state.prints[0].id : null);
+                if (saved.adjustments) {
+                    state.adjustments = { ...DEFAULT_ADJUSTMENTS, ...saved.adjustments };
+                    sliderBrightness.value = state.adjustments.brightness;
+                    sliderAmbient.value = state.adjustments.ambient;
+                    sliderContrast.value = state.adjustments.contrast;
+                    sliderHighlights.value = state.adjustments.highlights;
+                    sliderShadows.value = state.adjustments.shadows;
+                    sliderTemp.value = state.adjustments.temp;
+                    sliderRealism.value = state.adjustments.realism;
+                }
+                if (saved.resolution) {
+                    resolutionSelect.value = saved.resolution;
+                }
+            }
+            renderPrintsQueue();
+            updateActivePreview();
+        }
+
+        initApp();
+    </script>
 </body>
 </html>
