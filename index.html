@@ -1201,19 +1201,7 @@
         }
 
         async function renderSinglePrintWithAI(printItem) {
-            let apiKey = (localStorage.getItem("renderprint_gemini_api_key") || "").trim();
-            if (!apiKey) {
-                const input = window.prompt(
-                    "Cole sua chave clássica da API Gemini (começa com AIza...):\nEla fica salva só no seu navegador e não aparece no código público."
-                );
-                apiKey = (input || "").trim();
-                if (!apiKey) {
-                    throw new Error("Nenhuma chave de API foi informada.");
-                }
-                localStorage.setItem("renderprint_gemini_api_key", apiKey);
-            }
-
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const apiUrl = "https://kjdqbrdmofojnblfktfb.supabase.co/functions/v1/quick-worker";
 
             const { mimeType, data } = parseDataUrl(printItem.src);
             const parts = [
