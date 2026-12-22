@@ -1201,8 +1201,8 @@
         }
 
         async function renderSinglePrintWithAI(printItem) {
-            const apiKey = "AIzaSyBDVy-EcLFAAY4v7ezby3Ec3alt5KHuXMo";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+            const apiKey = "AQ.Ab8RN6IkfWN5Rvm_qf7A8WtdTPjdo7KofohV3IBibFcCdefCQA";
+            const apiUrl = "https://generativelanguage.googleapis.com/v1beta/interactions";
 
             const { mimeType, data } = parseDataUrl(printItem.src);
             const parts = [
@@ -1225,27 +1225,32 @@
             });
 
             const payload = {
+                model: "gemini-4-hydrogen",
+                input: buildRenderPrompt(printItem),
                 contents: [{
-                    role: 'user',
+                    role: "user",
                     parts
                 }],
                 generationConfig: {
-                    responseModalities: ['TEXT', 'IMAGE']
+                    responseModalities: ["TEXT", "IMAGE"]
                 }
             };
 
             const response = await fetchWithTimeoutAndBackoff(apiUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": apiKey
+                },
                 body: JSON.stringify(payload)
             });
 
             const result = await response.json();
             const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData && p.inlineData.data);
             if (!part) {
-                throw new Error('A IA não retornou uma imagem renderizada.');
+                throw new Error("A IA não retornou uma imagem renderizada.");
             }
-            return `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
+            return `data:${part.inlineData.mimeType || "image/png"};base64,${part.inlineData.data}`;
         }
 
         async function runRenderWithAI(targetPrints) {
