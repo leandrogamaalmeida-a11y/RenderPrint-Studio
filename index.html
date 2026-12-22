@@ -1201,8 +1201,19 @@
         }
 
         async function renderSinglePrintWithAI(printItem) {
-            const apiKey = "AQ.Ab8RN6IkfWN5Rvm_qf7A8WtdTPjdo7KofohV3IBibFcCdefCQA";
-            const apiUrl = "https://generativelanguage.googleapis.com/v1beta/interactions";
+            let apiKey = (localStorage.getItem("renderprint_gemini_api_key") || "").trim();
+            if (!apiKey) {
+                const input = window.prompt(
+                    "Cole sua chave clássica da API Gemini (começa com AIza...):\nEla fica salva só no seu navegador e não aparece no código público."
+                );
+                apiKey = (input || "").trim();
+                if (!apiKey) {
+                    throw new Error("Nenhuma chave de API foi informada.");
+                }
+                localStorage.setItem("renderprint_gemini_api_key", apiKey);
+            }
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=${encodeURIComponent(apiKey)}`;
 
             const { mimeType, data } = parseDataUrl(printItem.src);
             const parts = [
@@ -1225,8 +1236,6 @@
             });
 
             const payload = {
-                model: "gemini-4-hydrogen",
-                input: buildRenderPrompt(printItem),
                 contents: [{
                     role: "user",
                     parts
@@ -1239,8 +1248,7 @@
             const response = await fetchWithTimeoutAndBackoff(apiUrl, {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json",
-                    "x-goog-api-key": apiKey
+                    "Content-Type": "application/json"
                 },
                 body: JSON.stringify(payload)
             });
