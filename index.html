@@ -1,1473 +1,1298 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RenderPrint Studio</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        obsidian: '#0f1115',
-                        graphite: '#161920',
-                        graphiteLight: '#1e222b',
-                        borderSubtle: '#262b36',
-                        gold: {
-                            DEFAULT: '#c9a962',
-                            hover: '#d4b978',
-                            muted: 'rgba(201, 169, 98, 0.14)',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        *, *::before, *::after {
-            box-sizing: border-box;
-        }
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            max-width: 100vw;
-            overflow-x: hidden;
-            background-color: #0f1115;
-            color: #e5e7eb;
-            font-family: 'Inter', sans-serif;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Styllo Kaza — Painel de Gestão & Tour 360°</title>
 
-        /* Scrollbar discreta */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #161920;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #2c3240;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #c9a962;
-        }
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
 
-        /* Sliders estilizados */
-        input[type="range"] {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 100%;
-            height: 4px;
-            border-radius: 9999px;
-            background: #262b36;
-            outline: none;
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0A0A0C',
+            surface: '#141418',
+            gold: { 400: '#D4B475', 500: '#C5A059', 600: '#A8843F' }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+            script: ['Pinyon Script', 'cursive'],
+          }
         }
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 14px;
-            height: 14px;
-            border-radius: 9999px;
-            background: #c9a962;
-            border: 2px solid #0f1115;
-            cursor: pointer;
-            box-shadow: 0 0 0 2px rgba(201, 169, 98, 0.2);
-            transition: transform 0.12s ease, background-color 0.12s ease;
-        }
-        input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.15);
-            background: #d4b978;
-        }
-        input[type="range"]::-moz-range-thumb {
-            width: 14px;
-            height: 14px;
-            border-radius: 9999px;
-            background: #c9a962;
-            border: 2px solid #0f1115;
-            cursor: pointer;
-        }
+      }
+    }
+  </script>
 
-        /* Comparador Antes/Depois */
-        .compare-container {
-            user-select: none;
-            touch-action: none;
-        }
-        .compare-before-wrap {
-            position: absolute;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            width: 50%;
-            overflow: hidden;
-            z-index: 2;
-        }
-        .compare-before-img {
-            position: absolute;
-            top: 0;
-            left: 0;
-            height: 100%;
-            max-width: none;
-            object-fit: contain;
-            pointer-events: none;
-        }
-        .compare-after-img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            pointer-events: none;
-        }
-        .compare-handle {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 50%;
-            width: 2px;
-            background: #c9a962;
-            z-index: 10;
-            transform: translateX(-50%);
-            cursor: ew-resize;
-        }
-        .compare-handle-knob {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 34px;
-            height: 34px;
-            border-radius: 9999px;
-            background: #161920;
-            border: 2px solid #c9a962;
-            color: #c9a962;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
-        }
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
-        /* Overlay de renderização */
-        @keyframes pulseGlow {
-            0%, 100% { opacity: 0.65; }
-            50% { opacity: 1; }
-        }
-        .pulse-glow {
-            animation: pulseGlow 1.6s ease-in-out infinite;
-        }
-    </style>
-    <!-- PWA Manifest & Ícones -->
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0f1115">
-    <link rel="icon" type="image/png" sizes="192x192" href="icon-192x192.png">
-    <link rel="icon" type="image/png" sizes="512x512" href="icon-512x512.png">
-    <link rel="apple-touch-icon" sizes="192x192" href="icon-192x192.png">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="RenderPrint Studio">
+  <style>
+    body { background-color: #0A0A0C; color: #F4F4F5; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    .hotspot-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      z-index: 40;
+      pointer-events: auto !important;
+      touch-action: manipulation;
+      opacity: 0.4;
+      transition: opacity 0.2s ease;
+    }
+    .hotspot-pin:hover {
+      opacity: 0.75;
+    }
+    .hotspot-label {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translate(-50%, -10px);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    #tour-fade { transition: opacity 0.35s ease; pointer-events: none; }
+
+    .gaze-reticle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 35;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .gaze-reticle.active { display: flex; }
+    .gaze-reticle.vr-left { left: 25%; }
+    .gaze-reticle.vr-right { left: 75%; }
+    .gaze-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #C5A059;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 0 10px rgba(197, 160, 89, 0.9);
+      transition: transform 0.15s ease;
+    }
+    .gaze-reticle.gazing .gaze-dot {
+      transform: scale(1.35);
+      background: #ffffff;
+    }
+    .gaze-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .gaze-ring-progress {
+      transition: stroke-dashoffset 0.05s linear;
+    }
+  </style>
 </head>
-<body class="bg-obsidian text-gray-200 antialiased h-screen lg:overflow-hidden flex flex-col max-w-full">
+<body class="min-h-screen flex flex-col">
 
-    <!-- ==================== CABEÇALHO SUPERIOR FIXO ==================== -->
-    <header class="h-14 shrink-0 bg-graphite border-b border-borderSubtle px-3 sm:px-4 flex items-center justify-between gap-2 z-30 w-full max-w-full overflow-hidden">
-        <!-- Logo e Nome -->
-        <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-lg bg-gold/15 border border-gold/40 flex items-center justify-center text-gold shrink-0">
-                <i data-lucide="aperture" class="w-4 h-4"></i>
-            </div>
-            <div class="min-w-0">
-                <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white truncate">
-                    RenderPrint <span class="text-gold font-normal">Studio</span>
-                </h1>
-                <p class="hidden sm:block text-[10px] text-gray-400 leading-none truncate">
-                    Renderização rápida de prints arquitetônicos
-                </p>
-            </div>
+  <!-- Toast de notificações -->
+  <div id="toast" class="fixed bottom-6 right-6 z-[100] hidden items-center gap-3 bg-surface border border-gold-500/40 text-stone-100 px-5 py-3 rounded-xl shadow-2xl">
+    <i data-lucide="check-circle-2" class="w-5 h-5 text-gold-500"></i>
+    <span id="toast-msg" class="text-sm font-medium"></span>
+  </div>
+
+  <!-- ==================== PAINEL ADMIN ==================== -->
+  <div id="admin-view" class="flex-1 flex flex-col">
+    <header class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-md border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+        <div class="flex items-baseline gap-3 select-none">
+          <div class="relative flex items-center pr-12">
+            <span class="font-script text-4xl sm:text-5xl text-stone-100 tracking-wide leading-none">Styllo Kaza</span>
+            <svg class="w-11 h-12 absolute right-0 top-0 text-gold-500" viewBox="0 0 60 66" fill="currentColor" aria-hidden="true">
+              <g transform="translate(26, 2) rotate(18) scale(0.42)"><path d="M24 22 C16 6, 0 4, 2 18 C3 26, 14 28, 22 25 C14 28, 6 38, 14 44 C20 48, 24 38, 24 28 C24 38, 28 48, 34 44 C42 38, 34 28, 26 25 C34 28, 45 26, 46 18 C48 4, 32 6, 24 22 Z"/></g>
+              <g transform="translate(34, 21) rotate(-14) scale(0.48)"><path d="M24 22 C16 6, 0 4, 2 18 C3 26, 14 28, 22 25 C14 28, 6 38, 14 44 C20 48, 24 38, 24 28 C24 38, 28 48, 34 44 C42 38, 34 28, 26 25 C34 28, 45 26, 46 18 C48 4, 32 6, 24 22 Z"/></g>
+              <g transform="translate(11, 35) rotate(-22) scale(0.56)"><path d="M24 22 C16 6, 0 4, 2 18 C3 26, 14 28, 22 25 C14 28, 6 38, 14 44 C20 48, 24 38, 24 28 C24 38, 28 48, 34 44 C42 38, 34 28, 26 25 C34 28, 45 26, 46 18 C48 4, 32 6, 24 22 Z"/></g>
+            </svg>
+          </div>
+          <span class="font-serif text-lg sm:text-2xl text-gold-400 font-semibold tracking-wide">(Tour 360°)</span>
         </div>
+
+        <button onclick="openNewProjectModal()" class="inline-flex items-center gap-2 bg-gold-500 hover:bg-gold-400 text-obsidian font-semibold px-4 sm:px-5 py-2.5 rounded-xl transition text-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Novo Cliente / Projeto</span>
+        </button>
+      </div>
     </header>
 
-    <!-- ==================== LAYOUT PRINCIPAL EM 3 COLUNAS ==================== -->
-    <main class="flex-1 flex flex-col lg:flex-row min-h-0 min-w-0 w-full max-w-full overflow-x-hidden lg:overflow-hidden">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div class="mb-8">
+        <h1 class="font-serif text-3xl sm:text-4xl text-stone-100">Painel de Administração</h1>
+        <p class="text-stone-400 mt-1.5 text-sm sm:text-base">Gerencie clientes, logins e tours 360.</p>
+      </div>
 
-        <!-- ==================== COLUNA ESQUERDA: PRINTS & INSTRUÇÕES PARA A IA ==================== -->
-        <aside class="w-full lg:w-64 xl:w-72 2xl:w-80 shrink-0 min-w-0 bg-graphite border-b lg:border-b-0 lg:border-r border-borderSubtle flex flex-col overflow-hidden">
-            <!-- Cabeçalho da Fila -->
-            <div class="px-3 py-2.5 border-b border-borderSubtle flex items-center justify-between shrink-0 bg-graphite">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="layers" class="w-3.5 h-3.5 text-gold"></i>
-                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-200">Prints</span>
-                    <span id="printsCountBadge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-gold/20 text-gold">0</span>
-                </div>
-                <span id="queueSummary" class="text-[11px] text-gray-400">0 imagens</span>
-            </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-10">
+        <div class="bg-surface border border-white/5 rounded-2xl p-6 flex items-center justify-between">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-stone-400 font-medium">Total de Projetos</p>
+            <p id="stat-projects" class="text-3xl font-bold text-stone-100 mt-2">0</p>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-gold-500/10 border border-gold-500/20 flex items-center justify-center text-gold-500">
+            <i data-lucide="folder-kanban" class="w-6 h-6"></i>
+          </div>
+        </div>
 
-            <!-- Área de Prints (Upload + Fila) -->
-            <div class="flex-1 flex flex-col overflow-hidden p-3 gap-3 min-h-[200px] lg:min-h-0">
-                <!-- Área Drag & Drop -->
-                <div id="dropZonePrints" class="border-2 border-dashed border-borderSubtle hover:border-gold/60 rounded-xl p-3.5 text-center cursor-pointer transition bg-obsidian/40 hover:bg-gold/5 shrink-0">
-                    <input type="file" id="inputPrints" accept="image/png,image/jpeg,image/webp,image/*" multiple class="hidden">
-                    <div class="w-8 h-8 mx-auto mb-1.5 rounded-full bg-graphiteLight flex items-center justify-center text-gold">
-                        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-                    </div>
-                    <p class="text-xs font-medium text-gray-200">Arraste seus prints aqui</p>
-                    <p class="text-[10px] text-gray-500 mt-0.5">PNG, JPG ou WEBP (múltiplos arquivos)</p>
-                </div>
+        <div class="bg-surface border border-white/5 rounded-2xl p-6 flex items-center justify-between">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-stone-400 font-medium">Clientes Ativos</p>
+            <p id="stat-clients" class="text-3xl font-bold text-stone-100 mt-2">0</p>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-gold-500/10 border border-gold-500/20 flex items-center justify-center text-gold-500">
+            <i data-lucide="users" class="w-6 h-6"></i>
+          </div>
+        </div>
 
-                <!-- Lista / Fila de Imagens -->
-                <div id="printsQueueList" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-0">
-                    <!-- Injetado via JS -->
-                </div>
-            </div>
+        <button onclick="openAccessModal()" class="text-left bg-surface hover:border-gold-500/40 border border-white/5 rounded-2xl p-6 flex items-center justify-between transition group">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-stone-400 font-medium flex items-center gap-1.5">
+              Acessos Mensais
+              <span class="text-[10px] text-gold-400 group-hover:underline">Ver detalhes</span>
+            </p>
+            <p id="stat-monthly-views" class="text-3xl font-bold text-stone-100 mt-2">0</p>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-gold-500/10 border border-gold-500/20 flex items-center justify-center text-gold-500">
+            <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
+          </div>
+        </button>
+      </div>
 
-            <!-- Campo SEMPRE VISÍVEL: Instruções para a IA -->
-            <div class="p-3 border-t border-borderSubtle bg-obsidian/40 flex flex-col gap-2 shrink-0 max-h-[58%] overflow-hidden">
-                <div class="flex items-center justify-between shrink-0">
-                    <div class="flex items-center gap-1.5">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-gold"></i>
-                        <label for="aiPromptTextarea" class="text-[11px] font-semibold uppercase tracking-wider text-gray-200">
-                            Instruções para a IA
-                        </label>
-                    </div>
-                    <button id="btnClearAiPrompt" class="text-[10px] text-gray-400 hover:text-gold transition">
-                        Limpar
-                    </button>
-                </div>
+      <div id="projects-header" class="hidden items-center justify-between mb-5">
+        <h2 class="text-lg font-semibold text-stone-100">Projeto Cadastrado</h2>
+        <div class="relative w-64">
+          <i data-lucide="search" class="w-4 h-4 text-stone-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="search-input" type="text" oninput="renderProjects()" placeholder="Buscar cliente ou projeto..." class="w-full bg-surface border border-white/10 rounded-xl pl-9 pr-3 py-2 text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-gold-500" />
+        </div>
+      </div>
 
-                <!-- 1. Histórico de pedidos logo ACIMA da caixa de escrita -->
-                <div id="aiHistoryWrapper" class="hidden flex-col gap-1 shrink-0">
-                    <div class="flex items-center justify-between px-0.5">
-                        <span class="text-[10px] uppercase tracking-wider text-gray-500 flex items-center gap-1">
-                            <i data-lucide="history" class="w-3 h-3 text-gold"></i>
-                            Histórico deste print
-                        </span>
-                        <button id="btnClearAiHistory" class="text-[10px] text-gray-500 hover:text-red-400 transition">
-                            Limpar histórico
-                        </button>
-                    </div>
-                    <div id="aiPromptHistoryList" class="max-h-24 overflow-y-auto space-y-1 pr-1">
-                        <!-- Itens de histórico injetados via JS -->
-                    </div>
-                </div>
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
-                <textarea
-                    id="aiPromptTextarea"
-                    rows="3"
-                    placeholder="Ex.: trocar o piso por porcelanato cinza acetinado, deixar a madeira da marcenaria mais escura..."
-                    class="w-full resize-none bg-graphiteLight border border-borderSubtle rounded-lg p-2.5 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-gold leading-relaxed shrink-0"
-                ></textarea>
-
-                <!-- 2. Upload de imagens de referência de textura logo ABAIXO da caixa de diálogo -->
-                <div class="flex flex-col gap-1.5 shrink-0">
-                    <div class="flex items-center justify-between gap-2">
-                        <input type="file" id="inputAiTextures" accept="image/png,image/jpeg,image/webp,image/*" multiple class="hidden">
-                        <button id="btnAddAiTexture" type="button" class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg border border-dashed border-borderSubtle hover:border-gold/60 bg-graphiteLight/70 hover:bg-gold/5 text-[11px] text-gray-300 hover:text-gold transition disabled:opacity-40 disabled:pointer-events-none">
-                            <i data-lucide="image-plus" class="w-3.5 h-3.5 text-gold"></i>
-                            <span>Anexar textura(s) de referência</span>
-                        </button>
-                        <span id="aiTexturesCount" class="text-[10px] font-mono text-gray-500 shrink-0">0 img</span>
-                    </div>
-                    <div id="aiTexturesPreview" class="hidden flex-wrap gap-1.5 max-h-16 overflow-y-auto pr-0.5">
-                        <!-- Miniaturas de textura injetadas via JS -->
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between text-[10px] text-gray-500 shrink-0">
-                    <span class="flex items-center gap-1">
-                        <i data-lucide="save" class="w-3 h-3 text-gold"></i>
-                        Salvo automaticamente neste print
-                    </span>
-                    <span id="promptSavedBadge" class="text-gray-400 font-mono">0 instrução(ões)</span>
-                </div>
-            </div>
-        </aside>
-
-        <!-- ==================== ÁREA CENTRAL: PALCO & COMPARADOR ==================== -->
-        <section class="flex-1 bg-obsidian flex flex-col relative min-w-0 min-h-[380px] lg:min-h-0 overflow-hidden">
-            <!-- Barra superior do visualizador -->
-            <div class="h-11 bg-obsidian/90 border-b border-borderSubtle px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-20 min-w-0 overflow-hidden">
-                <div class="flex items-center gap-2 min-w-0 flex-1">
-                    <span id="activeStatusDot" class="w-2 h-2 rounded-full bg-gray-500 shrink-0"></span>
-                    <span id="activeImageName" class="text-xs font-medium text-gray-400 truncate">Nenhum print selecionado</span>
-                    <span id="activeImageTag" class="hidden sm:inline-block px-2 py-0.5 text-[10px] rounded bg-borderSubtle text-gray-400 border border-borderSubtle shrink-0">Aguardando</span>
-                </div>
-
-                <!-- Toggle Modo Visualização -->
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <!-- Desfazer / Refazer renders da IA -->
-                    <div class="flex items-center bg-graphite border border-borderSubtle rounded-lg p-0.5 gap-0.5 shrink-0">
-                        <button id="btnUndoAi" disabled class="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition text-gray-300 hover:text-gold hover:bg-graphiteLight disabled:opacity-35 disabled:pointer-events-none whitespace-nowrap" title="Desfazer ajuste da IA">
-                            <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
-                            <span class="hidden sm:inline">Desfazer</span>
-                        </button>
-                        <button id="btnRedoAi" disabled class="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition text-gray-300 hover:text-gold hover:bg-graphiteLight disabled:opacity-35 disabled:pointer-events-none whitespace-nowrap" title="Refazer ajuste da IA">
-                            <i data-lucide="redo-2" class="w-3.5 h-3.5"></i>
-                            <span class="hidden sm:inline">Refazer</span>
-                        </button>
-                    </div>
-
-                    <div class="flex items-center bg-graphite border border-borderSubtle rounded-lg p-0.5 gap-0.5 shrink-0">
-                        <button id="btnViewSplit" class="px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-medium transition bg-graphiteLight text-gold whitespace-nowrap">
-                            Comparador Antes/Depois
-                        </button>
-                        <button id="btnViewFinal" class="px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-medium transition text-gray-400 hover:text-white whitespace-nowrap">
-                            Render Final
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Palco Principal -->
-            <div class="flex-1 flex items-center justify-center p-3 sm:p-4 lg:p-5 overflow-hidden relative min-w-0 min-h-0 bg-[radial-gradient(#1f242e_1px,transparent_1px)] [background-size:20px_20px]">
-
-                <!-- Estado Vazio Inicial (Sem projeto de exemplo e sem botão de upload interno) -->
-                <div id="emptyStateStage" class="w-full max-w-md mx-auto flex flex-col items-center justify-center text-center p-6 sm:p-8 rounded-2xl border border-dashed border-borderSubtle bg-graphite/70 backdrop-blur-sm shadow-2xl">
-                    <div class="w-16 h-16 rounded-2xl bg-gold/10 border border-gold/30 flex items-center justify-center text-gold mb-4 shadow-inner">
-                        <i data-lucide="image-up" class="w-8 h-8"></i>
-                    </div>
-                    <h2 class="text-base font-semibold text-white mb-1.5">Nenhum projeto carregado</h2>
-                    <p class="text-xs text-gray-400 leading-relaxed">
-                        Tudo fica salvo automaticamente na memória do navegador até você baixar ou excluir.
-                    </p>
-                </div>
-
-                <!-- Container do Comparador Antes/Depois -->
-                <div id="compareContainer" class="hidden compare-container relative w-full h-full max-w-full max-h-full rounded-xl border border-borderSubtle shadow-2xl bg-graphite overflow-hidden">
-                    <!-- Imagem Final (Renderizada) -->
-                    <img id="imgAfter" src="" alt="Render Final" class="compare-after-img block">
-                    <!-- Camada de Iluminação Ambiente -->
-                    <div id="ambientOverlay" class="pointer-events-none absolute inset-0 z-[1] transition-colors duration-100"></div>
-
-                    <!-- Imagem Original (Antes) recortada -->
-                    <div id="compareBeforeWrap" class="compare-before-wrap">
-                        <img id="imgBefore" src="" alt="Print Original" class="compare-before-img">
-                        <span class="absolute top-3 left-3 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide bg-obsidian/85 text-gray-200 border border-borderSubtle backdrop-blur-sm">
-                            Antes
-                        </span>
-                    </div>
-
-                    <!-- Etiqueta Depois -->
-                    <span id="labelAfter" class="absolute top-3 right-3 z-[3] px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide bg-gold/90 text-obsidian shadow-sm">
-                        Depois
-                    </span>
-
-                    <!-- Divisor Arrastável -->
-                    <div id="compareHandle" class="compare-handle" title="Arraste para comparar">
-                        <div class="compare-handle-knob">
-                            <i data-lucide="chevrons-left-right" class="w-4 h-4"></i>
-                        </div>
-                    </div>
-
-                    <!-- Overlay de Processamento -->
-                    <div id="renderOverlay" class="hidden absolute inset-0 z-30 bg-obsidian/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
-                        <div class="w-12 h-12 rounded-2xl bg-gold/15 border border-gold/40 flex items-center justify-center text-gold mb-3 pulse-glow">
-                            <i data-lucide="sparkles" class="w-6 h-6"></i>
-                        </div>
-                        <p id="renderStatusText" class="text-xs sm:text-sm font-medium text-white mb-3">Processando renderização com IA...</p>
-                        <div class="w-full max-w-xs h-2 bg-graphiteLight rounded-full overflow-hidden border border-borderSubtle">
-                            <div id="renderProgressBar" class="h-full bg-gold transition-all duration-300" style="width: 0%;"></div>
-                        </div>
-                        <span id="renderProgressPercent" class="text-[11px] font-mono text-gold mt-2">0%</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Barra inferior de ação rápida do palco -->
-            <div class="h-14 bg-graphite border-t border-borderSubtle px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0">
-                <div class="hidden sm:flex items-center gap-2 text-[11px] text-gray-400 truncate">
-                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-gold shrink-0"></i>
-                    <span class="truncate">Proporção, layout e objetos originais preservados</span>
-                </div>
-                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-                    <button id="btnRenderAll" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-graphiteLight hover:bg-borderSubtle text-gray-200 border border-borderSubtle transition whitespace-nowrap">
-                        <i data-lucide="layers" class="w-3.5 h-3.5 text-gold"></i>
-                        <span>Renderizar Todos</span>
-                    </button>
-                    <button id="btnRenderProject" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-gold hover:bg-gold-hover text-obsidian shadow-md shadow-gold/15 transition whitespace-nowrap active:scale-95">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                        <span>Renderizar Projeto</span>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== COLUNA DIREITA: AJUSTES & EXPORTAÇÃO ==================== -->
-        <aside class="w-full lg:w-64 xl:w-72 2xl:w-80 shrink-0 min-w-0 bg-graphite border-t lg:border-t-0 lg:border-l border-borderSubtle flex flex-col overflow-hidden">
-            <div class="px-4 py-3 border-b border-borderSubtle flex items-center justify-between shrink-0">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="sliders-horizontal" class="w-4 h-4 text-gold"></i>
-                    <h2 class="text-xs font-semibold uppercase tracking-wider text-gray-200">Ajustes de Luz e Cor</h2>
-                </div>
-                <button id="btnResetAdjustments" class="text-[11px] text-gray-400 hover:text-gold transition">
-                    Resetar Ajustes
-                </button>
-            </div>
-
-            <!-- Sliders em Tempo Real -->
-            <div class="flex-1 overflow-y-auto p-4 space-y-4 min-h-0">
-                <!-- Brilho -->
-                <div class="space-y-1.5">
-                    <div class="flex items-center justify-between text-xs">
-                        <label for="sliderBrightness" class="text-gray-300">Brilho</label>
-                        <span id="valBrightness" class="font-mono text-[11px] text-gold">100%</span>
-                    </div>
-                    <input type="range" id="sliderBrightness" min="50" max="160" value="100">
-                </div>
-
-                <!-- Intensidade da Iluminação do Ambiente -->
-                <div class="space-y-1.5">
-                    <div class="flex items-center justify-between text-xs">
-                        <label for="sliderAmbient" class="text-gray-300">Iluminação do Ambiente</label>
-                        <span id="valAmbient" class="font-mono text-[11px] text-gold">0%</span>
-                    </div>
-                    <input type="range" id="sliderAmbient" min="-60" max="40" value="0">
-                </div>
-
-                <!-- Contraste -->
-                <div class="space-y-1.5">
-                    <div class="flex items-center justify-between text-xs">
-                        <label for="sliderContrast" class="text-gray-300">Contraste</label>
-                        <span id="valContrast" class="font-mono text-[11px] text-gold">100%</span>
-                    </div>
-                    <input type="range" id="sliderContrast" min="60" max="160" value="100">
-                </div>
-
-                <!-- Luzes / Destaques -->
-                <div class="space-y-1.5">
-                    <div class="flex items-center justify-between text-xs">
-                        <label for="sliderHighlights" class="text-gray-300">Luzes / Destaques</label>
-                        <span id="valHighlights" class="font-mono text-[11px] text-gold">100%</span>
-                    </div>
-                    <input type="range" id="sliderHighlights" min="60" max="140" value="100">
-                </div>
-
-                <!-- Sombras -->
-                <div class="space-y-1.5">
-                    <div class="flex items-center justify-between text-xs">
-                        <label for="sliderShadows" class="text-gray-300">Sombras</label>
-                        <span id="valShadows" class="font-mono text-[11px] text-gold">100%</span>
-                    </div>
-                    <input type="range" id="sliderShadows" min="60" max="150" value="100">
-                </div>
-
-                <!-- Temperatura de Cor -->
-                <div class="space-y-1.5">
-                    <div class="flex items-center justify-between text-xs">
-                        <label for="sliderTemp" class="text-gray-300">Temperatura (Frio/Quente)</label>
-                        <span id="valTemp" class="font-mono text-[11px] text-gold">0</span>
-                    </div>
-                    <input type="range" id="sliderTemp" min="-40" max="40" value="0">
-                </div>
-
-                <!-- Nitidez / Realismo -->
-                <div class="space-y-1.5">
-                    <div class="flex items-center justify-between text-xs">
-                        <label for="sliderRealism" class="text-gray-300">Nitidez / Realismo</label>
-                        <span id="valRealism" class="font-mono text-[11px] text-gold">100%</span>
-                    </div>
-                    <input type="range" id="sliderRealism" min="70" max="150" value="100">
-                </div>
-            </div>
-
-            <!-- Exportação e Resolução -->
-            <div class="p-4 border-t border-borderSubtle bg-obsidian/40 space-y-3 shrink-0">
-                <div>
-                    <label for="resolutionSelect" class="block text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1.5">
-                        Resolução de Exportação
-                    </label>
-                    <select id="resolutionSelect" class="w-full bg-graphiteLight border border-borderSubtle rounded-lg px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-gold">
-                        <option value="1280">Baixa · 720p (1280px)</option>
-                        <option value="1920" selected>Média · 1080p (1920px)</option>
-                        <option value="3840">Alta · 4K (3840px)</option>
-                    </select>
-                </div>
-
-                <button id="btnDownload" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold bg-gold hover:bg-gold-hover text-obsidian shadow-lg shadow-gold/15 transition active:scale-95">
-                    <i data-lucide="download" class="w-4 h-4"></i>
-                    <span>Baixar Imagem</span>
-                </button>
-            </div>
-        </aside>
+      <div id="empty-state" class="hidden bg-surface border border-dashed border-white/10 rounded-2xl p-12 text-center">
+        <p class="text-base font-medium text-stone-300">Nenhum projeto cadastrado ainda</p>
+      </div>
     </main>
+  </div>
 
-    <!-- Toast de Notificação -->
-    <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-graphiteLight border border-gold/40 text-xs text-gray-100 shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2 max-w-[90vw] text-center">
-        Mensagem
+  <!-- ==================== MODAL RELATÓRIO DE ACESSOS MENSAIS ==================== -->
+  <div id="access-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-surface border border-white/10 rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col shadow-2xl">
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-xl text-stone-100">Acessos Mensais</h3>
+          <p id="access-month-label" class="text-xs text-stone-400 mt-0.5"></p>
+        </div>
+        <button onclick="closeAccessModal()" class="text-stone-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-6">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-gold-400 mb-3">Visualizações por Projeto / Cliente</p>
+          <div id="access-summary-list" class="space-y-2"></div>
+        </div>
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-gold-400 mb-3">Histórico Recente</p>
+          <div id="access-history-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LOGIN CLIENTE ==================== -->
+  <div id="login-view" class="hidden min-h-screen flex items-center justify-center p-4 bg-obsidian">
+    <div class="w-full max-w-md bg-surface border border-white/10 rounded-2xl p-8 shadow-2xl">
+      <div class="text-center mb-6">
+        <h1 class="font-serif text-2xl text-stone-100">Acesso ao Projeto</h1>
+        <p id="login-project-subtitle" class="text-sm text-stone-400 mt-1">Informe seu login e senha para acessar o tour 360°.</p>
+      </div>
+      <form onsubmit="handleClientLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-stone-400 mb-1.5">Login</label>
+          <input id="login-user" type="text" required class="w-full bg-obsidian border border-white/10 rounded-xl px-4 py-2.5 text-sm text-stone-100 focus:outline-none focus:border-gold-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-400 mb-1.5">Senha</label>
+          <input id="login-pass" type="password" required class="w-full bg-obsidian border border-white/10 rounded-xl px-4 py-2.5 text-sm text-stone-100 focus:outline-none focus:border-gold-500" />
+        </div>
+        <p id="login-error" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">Acesso negado ou cliente desativado.</p>
+        <button type="submit" class="w-full bg-gold-500 hover:bg-gold-400 text-obsidian font-semibold py-3 rounded-xl transition text-sm">Entrar no Tour 360°</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== PORTAL CLIENTE ==================== -->
+  <div id="client-view" class="hidden min-h-screen flex flex-col bg-obsidian">
+    <header class="bg-surface/90 backdrop-blur-md border-b border-white/10 px-4 sm:px-6 h-16 flex items-center justify-between sticky top-0 z-40">
+      <div>
+        <p id="client-project-name" class="text-sm font-semibold text-stone-100 leading-tight"></p>
+        <p id="client-name-label" class="text-xs text-stone-400 leading-tight"></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="tab-tour-btn" onclick="switchClientTab('tour')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-gold-500 text-obsidian">Tour 360°</button>
+        <button id="tab-gallery-btn" onclick="switchClientTab('gallery')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/5 text-stone-300 hover:bg-white/10">Renders</button>
+        <button onclick="logoutClient()" title="Sair / Voltar" class="ml-2 p-2 rounded-lg text-stone-400 hover:text-stone-100 hover:bg-white/10"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+      </div>
+    </header>
+
+    <div id="client-tour-tab" class="flex-1 flex flex-col relative">
+      <div id="viewer-container" class="relative w-full h-[calc(100vh-4rem)] bg-black overflow-hidden select-none">
+        <div id="tour-fade" class="absolute inset-0 bg-black opacity-0 z-10"></div>
+        <div id="hotspots-layer" class="absolute inset-0 pointer-events-none z-40"></div>
+
+        <!-- Retículas de gaze (modo giroscópio / VR) -->
+        <div id="gaze-reticle-single" class="gaze-reticle" aria-hidden="true">
+          <svg class="gaze-ring-svg" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.5"></circle>
+            <circle class="gaze-ring-progress" cx="18" cy="18" r="15" fill="none" stroke="#C5A059" stroke-width="2.5" stroke-dasharray="94.25" stroke-dashoffset="94.25" stroke-linecap="round"></circle>
+          </svg>
+          <div class="gaze-dot"></div>
+        </div>
+        <div id="gaze-reticle-vr-left" class="gaze-reticle vr-left" aria-hidden="true">
+          <svg class="gaze-ring-svg" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.5"></circle>
+            <circle class="gaze-ring-progress" cx="18" cy="18" r="15" fill="none" stroke="#C5A059" stroke-width="2.5" stroke-dasharray="94.25" stroke-dashoffset="94.25" stroke-linecap="round"></circle>
+          </svg>
+          <div class="gaze-dot"></div>
+        </div>
+        <div id="gaze-reticle-vr-right" class="gaze-reticle vr-right" aria-hidden="true">
+          <svg class="gaze-ring-svg" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.5"></circle>
+            <circle class="gaze-ring-progress" cx="18" cy="18" r="15" fill="none" stroke="#C5A059" stroke-width="2.5" stroke-dasharray="94.25" stroke-dashoffset="94.25" stroke-linecap="round"></circle>
+          </svg>
+          <div class="gaze-dot"></div>
+        </div>
+
+        <div class="absolute top-4 left-4 z-30 bg-black/60 backdrop-blur-md border border-white/10 px-4 py-2 rounded-xl">
+          <p class="text-[10px] uppercase tracking-wider text-gold-400 font-medium">Ambiente Atual</p>
+          <p id="current-scene-title" class="text-sm font-semibold text-white">—</p>
+        </div>
+        <div class="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 bg-black/70 backdrop-blur-md border border-white/15 px-3 py-2 rounded-2xl">
+          <button onclick="toggleGyro()" id="btn-gyro" class="p-2 rounded-xl text-stone-300 hover:text-gold-400" title="Giroscópio"><i data-lucide="compass" class="w-4 h-4"></i></button>
+          <button onclick="toggleVRMode()" id="btn-vr" class="p-2 rounded-xl text-stone-300 hover:text-gold-400" title="Modo VR"><i data-lucide="glasses" class="w-4 h-4"></i></button>
+          <button onclick="toggleFullscreen()" class="p-2 rounded-xl text-stone-300 hover:text-gold-400" title="Tela Cheia"><i data-lucide="maximize" class="w-4 h-4"></i></button>
+        </div>
+      </div>
     </div>
 
-    <script>
-        // Inicializar ícones Lucide
-        lucide.createIcons();
+    <div id="client-gallery-tab" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+      <div id="client-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </div>
+  </div>
 
-        // ==================== NOTIFICAÇÃO (TOAST) ====================
-        let toastTimeout = null;
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            if (!toast) return;
-            toast.textContent = message;
-            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
-            toast.classList.add('opacity-100', 'translate-y-0');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
-                toast.classList.remove('opacity-100', 'translate-y-0');
-            }, 3200);
+  <!-- ==================== MODAL NOVO PROJETO ==================== -->
+  <div id="new-project-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-surface border border-white/10 rounded-2xl w-full max-w-lg p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="font-serif text-xl text-stone-100">Novo Cliente / Projeto</h3>
+        <button onclick="closeNewProjectModal()" class="text-stone-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="createProject(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-stone-400 mb-1">Nome do Cliente</label>
+          <input id="new-client-name" type="text" required class="w-full bg-obsidian border border-white/10 rounded-xl px-4 py-2.5 text-sm text-stone-100 focus:outline-none focus:border-gold-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-400 mb-1">Nome do Projeto</label>
+          <input id="new-project-name" type="text" required class="w-full bg-obsidian border border-white/10 rounded-xl px-4 py-2.5 text-sm text-stone-100 focus:outline-none focus:border-gold-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-stone-400 mb-1">Login do Cliente</label>
+            <input id="new-client-login" type="text" required class="w-full bg-obsidian border border-white/10 rounded-xl px-4 py-2.5 text-sm text-stone-100 focus:outline-none focus:border-gold-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-400 mb-1">Senha</label>
+            <input id="new-client-pass" type="text" required class="w-full bg-obsidian border border-white/10 rounded-xl px-4 py-2.5 text-sm text-stone-100 focus:outline-none focus:border-gold-500" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeNewProjectModal()" class="px-4 py-2 rounded-xl text-sm text-stone-400 hover:bg-white/5">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-gold-500 hover:bg-gold-400 text-obsidian">Criar Projeto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL EDITOR 360 ==================== -->
+  <div id="editor-modal" class="fixed inset-0 z-50 hidden flex-col bg-obsidian">
+    <div class="bg-surface border-b border-white/10 px-4 sm:px-6 h-16 flex items-center justify-between">
+      <h3 id="editor-title" class="font-semibold text-stone-100 text-sm sm:text-base">Editor de Tour 360°</h3>
+      <div class="flex items-center gap-2">
+        <button onclick="copyClientLink(editingProjectId)" class="inline-flex items-center gap-1.5 bg-white/5 hover:bg-white/10 text-stone-200 px-3 py-1.5 rounded-lg text-xs font-medium">
+          <i data-lucide="link" class="w-3.5 h-3.5 text-gold-500"></i> Copiar Link
+        </button>
+        <button onclick="closeEditor()" class="inline-flex items-center gap-1.5 bg-gold-500 hover:bg-gold-400 text-obsidian px-4 py-1.5 rounded-lg text-xs font-semibold">Concluir</button>
+      </div>
+    </div>
+
+    <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0">
+      <aside class="lg:col-span-3 bg-surface border-r border-white/10 p-4 overflow-y-auto space-y-5">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-gold-400 mb-2">Ambientes 360° (2:1)</p>
+          <input id="editor-scene-name" type="text" placeholder="Nome (ex: Cozinha)" class="w-full bg-obsidian border border-white/10 rounded-lg px-3 py-2 text-xs text-stone-100 mb-2" />
+          <label class="w-full flex items-center justify-center gap-2 bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/30 text-gold-400 py-2 rounded-lg text-xs font-medium cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Adicionar Imagem 360°
+            <input type="file" accept="image/*" class="hidden" onchange="handleSceneUpload(event)" />
+          </label>
+          <div id="editor-scenes-list" class="mt-3 space-y-2"></div>
+        </div>
+
+        <hr class="border-white/10" />
+
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-gold-400 mb-2">Câmera Inicial</p>
+          <button onclick="saveInitialCameraView()" class="w-full inline-flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 text-stone-200 border border-white/10 transition">
+            <i data-lucide="camera" class="w-3.5 h-3.5 text-gold-500"></i> Definir Posição Inicial da Câmera
+          </button>
+          <p id="initial-camera-info" class="text-[11px] text-stone-500 mt-1.5 text-center"></p>
+        </div>
+
+        <hr class="border-white/10" />
+
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-gold-400 mb-2">Hotspots na Cena</p>
+          <select id="hotspot-target-select" class="w-full bg-obsidian border border-white/10 rounded-lg px-3 py-2 text-xs text-stone-100 mb-2">
+            <option value="">Destino do hotspot...</option>
+          </select>
+          <button id="toggle-add-hotspot-btn" onclick="toggleAddHotspotMode()" class="w-full py-2 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 text-stone-200 border border-white/10">
+            + Posicionar Hotspot na Cena
+          </button>
+          <div id="editor-hotspots-list" class="mt-3 space-y-1.5"></div>
+        </div>
+
+        <hr class="border-white/10" />
+
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-gold-400 mb-2">Galeria de Renders</p>
+          <label class="w-full flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 text-stone-200 py-2 rounded-lg text-xs font-medium cursor-pointer">
+            <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Adicionar Render
+            <input type="file" accept="image/*" multiple class="hidden" onchange="handleRenderUpload(event)" />
+          </label>
+          <div id="editor-renders-list" class="mt-3 grid grid-cols-3 gap-2"></div>
+        </div>
+      </aside>
+
+      <div class="lg:col-span-9 relative bg-black min-h-[400px]">
+        <div id="editor-viewer-container" class="w-full h-full relative overflow-hidden select-none">
+          <div id="editor-hotspots-layer" class="absolute inset-0 pointer-events-none z-40"></div>
+          <div id="hotspot-hint-banner" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-30 bg-gold-500 text-obsidian text-xs font-semibold px-4 py-1.5 rounded-full">
+            Clique em qualquer ponto da imagem 360° para inserir o hotspot
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox de Renders -->
+  <div id="lightbox" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 z-[90] bg-black/95 flex items-center justify-center p-4 cursor-zoom-out">
+    <img id="lightbox-img" src="" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl" />
+  </div>
+
+  <script>
+    const DB_NAME = 'styllokaza_db_v1';
+    const STORE_NAME = 'projects';
+    const ACCESS_LOG_KEY = 'styllokaza_access_logs_v1';
+    const GAZE_DWELL_MS = 1200;
+    const GAZE_CIRCUMFERENCE = 94.25;
+
+    let projects = [];
+    let editingProjectId = null, editingSceneId = null, addHotspotMode = false;
+    let activeClientProject = null, isAdminPreview = false;
+    let editorViewer = null, clientViewer = null;
+
+    // ==================== LOGS DE ACESSO ====================
+    function getAccessLogs() {
+      try { return JSON.parse(localStorage.getItem(ACCESS_LOG_KEY) || '[]'); }
+      catch { return []; }
+    }
+
+    function recordProjectAccess(project, origin = 'Cliente') {
+      const logs = getAccessLogs();
+      logs.unshift({
+        id: 'acc_' + Date.now() + Math.random().toString(16).slice(2, 6),
+        projectId: project.id,
+        projectName: project.projectName,
+        clientName: project.clientName,
+        origin,
+        timestamp: Date.now()
+      });
+      localStorage.setItem(ACCESS_LOG_KEY, JSON.stringify(logs.slice(0, 1000)));
+      const statEl = document.getElementById('stat-monthly-views');
+      if (statEl) statEl.textContent = getMonthlyLogs().length;
+    }
+
+    function getMonthlyLogs() {
+      const now = new Date();
+      return getAccessLogs().filter(l => {
+        const d = new Date(l.timestamp);
+        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      });
+    }
+
+    function openAccessModal() {
+      const logs = getMonthlyLogs();
+      const now = new Date();
+      const monthName = now.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      document.getElementById('access-month-label').textContent = `Referência: ${monthName} • ${logs.length} visualizações no mês`;
+
+      const byProject = {};
+      logs.forEach(l => {
+        if (!byProject[l.projectId]) {
+          byProject[l.projectId] = { projectName: l.projectName, clientName: l.clientName, count: 0, lastAt: l.timestamp };
         }
+        byProject[l.projectId].count++;
+        if (l.timestamp > byProject[l.projectId].lastAt) byProject[l.projectId].lastAt = l.timestamp;
+      });
+      const summary = Object.values(byProject).sort((a, b) => b.count - a.count);
 
-        // ==================== PERSISTÊNCIA LOCAL (INDEXEDDB) ====================
-        const DB_NAME = 'RenderPrintStudioDB';
-        const DB_VERSION = 1;
-        const STORE_NAME = 'studioState';
-        let dbInstance = null;
+      document.getElementById('access-summary-list').innerHTML = summary.length
+        ? summary.map(item => `
+            <div class="flex items-center justify-between bg-obsidian border border-white/5 rounded-xl px-4 py-3 text-sm">
+              <div>
+                <p class="text-stone-100 font-medium">${item.projectName}</p>
+                <p class="text-xs text-stone-400">Cliente: ${item.clientName}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-gold-400 font-semibold">${item.count} ${item.count === 1 ? 'visualização' : 'visualizações'}</p>
+                <p class="text-[11px] text-stone-500">Último: ${new Date(item.lastAt).toLocaleString('pt-BR')}</p>
+              </div>
+            </div>
+          `).join('')
+        : `<p class="text-sm text-stone-400">Nenhum acesso registrado neste mês.</p>`;
 
-        function openDatabase() {
-            return new Promise((resolve, reject) => {
-                if (dbInstance) {
-                    resolve(dbInstance);
-                    return;
-                }
-                const req = indexedDB.open(DB_NAME, DB_VERSION);
-                req.onupgradeneeded = (e) => {
-                    const db = e.target.result;
-                    if (!db.objectStoreNames.contains(STORE_NAME)) {
-                        db.createObjectStore(STORE_NAME, { keyPath: 'key' });
-                    }
-                };
-                req.onsuccess = (e) => {
-                    dbInstance = e.target.result;
-                    resolve(dbInstance);
-                };
-                req.onerror = () => reject(req.error);
-            });
-        }
+      document.getElementById('access-history-list').innerHTML = logs.length
+        ? logs.slice(0, 50).map(l => `
+            <div class="flex items-center justify-between bg-obsidian/70 border border-white/5 rounded-lg px-3 py-2 text-xs">
+              <div>
+                <span class="text-stone-200 font-medium">${l.clientName}</span>
+                <span class="text-stone-500 mx-1">•</span>
+                <span class="text-stone-400">${l.projectName}</span>
+              </div>
+              <div class="flex items-center gap-2 text-stone-500">
+                <span class="px-1.5 py-0.5 rounded bg-white/5 text-[10px]">${l.origin || 'Cliente'}</span>
+                <span>${new Date(l.timestamp).toLocaleString('pt-BR')}</span>
+              </div>
+            </div>
+          `).join('')
+        : `<p class="text-sm text-stone-400">Sem histórico recente.</p>`;
 
-        async function saveState() {
-            try {
-                const db = await openDatabase();
-                return new Promise((resolve, reject) => {
-                    const tx = db.transaction(STORE_NAME, 'readwrite');
-                    tx.objectStore(STORE_NAME).put({
-                        key: 'current_project',
-                        prints: state.prints,
-                        activePrintId: state.activePrintId,
-                        adjustments: state.adjustments,
-                        resolution: resolutionSelect.value
-                    });
-                    tx.oncomplete = () => resolve();
-                    tx.onerror = () => reject(tx.error);
-                });
-            } catch (err) {
-                console.warn('Erro ao salvar estado no IndexedDB:', err);
-            }
-        }
+      document.getElementById('access-modal').classList.remove('hidden');
+      document.getElementById('access-modal').classList.add('flex');
+      lucide.createIcons();
+    }
 
-        async function loadState() {
-            try {
-                const db = await openDatabase();
-                return new Promise((resolve) => {
-                    const tx = db.transaction(STORE_NAME, 'readonly');
-                    const req = tx.objectStore(STORE_NAME).get('current_project');
-                    req.onsuccess = () => resolve(req.result || null);
-                    req.onerror = () => resolve(null);
-                });
-            } catch (err) {
-                console.warn('Erro ao carregar estado do IndexedDB:', err);
-                return null;
-            }
-        }
+    function closeAccessModal() {
+      document.getElementById('access-modal').classList.add('hidden');
+      document.getElementById('access-modal').classList.remove('flex');
+    }
 
-        async function clearDatabase() {
-            try {
-                const db = await openDatabase();
-                return new Promise((resolve) => {
-                    const tx = db.transaction(STORE_NAME, 'readwrite');
-                    tx.objectStore(STORE_NAME).delete('current_project');
-                    tx.oncomplete = () => resolve();
-                });
-            } catch (err) {
-                console.warn('Erro ao limpar IndexedDB:', err);
-            }
-        }
+    // ==================== INDEXEDDB ====================
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
 
-        // ==================== ESTADO INICIAL LIMPO ====================
-        const DEFAULT_ADJUSTMENTS = {
-            brightness: 100,
-            ambient: 0,
-            contrast: 100,
-            highlights: 100,
-            shadows: 100,
-            temp: 0,
-            realism: 100
+    async function loadProjectsFromDB() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve((req.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)));
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function putProjectToDB(project) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(project);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function deleteProjectFromDB(id) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // ==================== UTILITÁRIOS ====================
+    function compressImageFile(file, maxWidth = 4096, quality = 0.85) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const scale = Math.min(1, maxWidth / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob((blob) => {
+            if (!blob) return reject(new Error('Falha ao comprimir imagem'));
+            resolve(blob);
+          }, 'image/jpeg', quality);
+        };
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden'); t.classList.add('flex');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 3000);
+    }
+
+    function slugify(str) {
+      return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+
+    // ==================== PAINEL ADMIN ====================
+    function renderProjects() {
+      const q = (document.getElementById('search-input')?.value || '').toLowerCase();
+      const filtered = projects.filter(p => p.clientName.toLowerCase().includes(q) || p.projectName.toLowerCase().includes(q));
+
+      document.getElementById('stat-projects').textContent = projects.length;
+      document.getElementById('stat-clients').textContent = projects.filter(p => p.active !== false).length;
+      document.getElementById('stat-monthly-views').textContent = getMonthlyLogs().length;
+
+      const header = document.getElementById('projects-header');
+      const grid = document.getElementById('projects-grid');
+      const empty = document.getElementById('empty-state');
+
+      if (!projects.length) {
+        header.classList.add('hidden'); header.classList.remove('flex');
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      header.classList.remove('hidden'); header.classList.add('flex');
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(p => {
+        const isActive = p.active !== false;
+        return `
+          <div class="bg-surface border ${isActive ? 'border-white/10' : 'border-red-500/25 opacity-75'} rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <h3 class="font-semibold text-stone-100 text-base">${p.projectName}</h3>
+                  <p class="text-xs text-stone-400 mt-0.5">${p.clientName}</p>
+                </div>
+                <span class="text-[11px] px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-500/15 text-emerald-300' : 'bg-red-500/15 text-red-300'}">${isActive ? 'Ativo' : 'Desativado'}</span>
+              </div>
+              <div class="text-xs text-stone-400 bg-obsidian rounded-xl p-3 border border-white/5 space-y-1 mb-4">
+                <div class="flex justify-between"><span>Login:</span><span class="text-stone-200 font-medium">${p.login}</span></div>
+                <div class="flex justify-between"><span>Senha:</span><span class="text-stone-200 font-medium">${p.password}</span></div>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <button onclick="openEditor('${p.id}')" class="w-full inline-flex items-center justify-center gap-2 bg-gold-500 hover:bg-gold-400 text-obsidian font-semibold py-2 rounded-xl text-xs transition">
+                <i data-lucide="sliders" class="w-3.5 h-3.5"></i> Editar Tour / Hotspots
+              </button>
+              <button onclick="previewClientView('${p.id}')" class="w-full inline-flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 text-stone-100 border border-white/10 font-medium py-2 rounded-xl text-xs transition">
+                <i data-lucide="eye" class="w-3.5 h-3.5 text-gold-500"></i> Ver como Cliente
+              </button>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="copyClientLink('${p.id}')" class="inline-flex items-center justify-center gap-1 bg-white/5 hover:bg-white/10 text-stone-200 py-2 rounded-xl text-xs">
+                  <i data-lucide="copy" class="w-3.5 h-3.5 text-gold-500"></i> Link
+                </button>
+                <button onclick="toggleClientActive('${p.id}')" class="inline-flex items-center justify-center gap-1 bg-white/5 hover:bg-white/10 text-stone-200 py-2 rounded-xl text-xs">
+                  <i data-lucide="${isActive ? 'user-x' : 'user-check'}" class="w-3.5 h-3.5 text-gold-500"></i> ${isActive ? 'Desativar' : 'Ativar'}
+                </button>
+                <button onclick="deleteProject('${p.id}')" class="inline-flex items-center justify-center gap-1 bg-white/5 hover:bg-red-500/20 text-stone-300 hover:text-red-300 py-2 rounded-xl text-xs">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Excluir
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function previewClientView(id) {
+      const p = projects.find(x => x.id === id);
+      if (!p) return;
+      isAdminPreview = true;
+      recordProjectAccess(p, 'Pré-visualização');
+      openClientPortal(p);
+    }
+
+    async function toggleClientActive(id) {
+      const p = projects.find(x => x.id === id);
+      if (!p) return;
+      p.active = p.active === false ? true : false;
+      await putProjectToDB(p);
+      renderProjects();
+      showToast(p.active ? 'Cliente reativado.' : 'Cliente desativado.');
+    }
+
+    function openNewProjectModal() { document.getElementById('new-project-modal').classList.remove('hidden'); document.getElementById('new-project-modal').classList.add('flex'); }
+    function closeNewProjectModal() { document.getElementById('new-project-modal').classList.add('hidden'); document.getElementById('new-project-modal').classList.remove('flex'); }
+
+    async function createProject(e) {
+      e.preventDefault();
+      const clientName = document.getElementById('new-client-name').value.trim();
+      const projectName = document.getElementById('new-project-name').value.trim();
+      const login = document.getElementById('new-client-login').value.trim();
+      const password = document.getElementById('new-client-pass').value.trim();
+      const project = {
+        id: 'p_' + Date.now(),
+        createdAt: Date.now(),
+        slug: slugify(clientName + '-' + projectName) + '-' + String(Date.now()).slice(-4),
+        clientName, projectName, login, password,
+        active: true, scenes: [], renders: []
+      };
+      await putProjectToDB(project);
+      projects.unshift(project);
+      renderProjects();
+      closeNewProjectModal();
+      e.target.reset();
+      showToast('Projeto cadastrado.');
+    }
+
+    async function deleteProject(id) {
+      if (!confirm('Excluir este projeto e os arquivos associados?')) return;
+      await deleteProjectFromDB(id);
+      projects = projects.filter(p => p.id !== id);
+      renderProjects();
+      showToast('Projeto excluído.');
+    }
+
+    function copyClientLink(id) {
+      const p = projects.find(x => x.id === id);
+      if (!p) return;
+      const url = `${window.location.origin}${window.location.pathname}?tour=${p.slug}`;
+      try {
+        const input = document.createElement('input');
+        input.value = url;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+      } catch {
+        navigator.clipboard?.writeText(url).catch(() => {});
+      }
+      showToast('Link copiado.');
+    }
+
+    // ==================== THREE.JS VIEWER ====================
+    function createPanoramaViewer(containerEl, hotspotsLayerEl, onCanvasClick, enableGaze = false) {
+      const state = {
+        scene: new THREE.Scene(),
+        camera: new THREE.PerspectiveCamera(75, containerEl.clientWidth / (containerEl.clientHeight || 1), 0.1, 1200),
+        renderer: new THREE.WebGLRenderer({ antialias: true }),
+        mesh: null, isDragging: false, startX: 0, startY: 0,
+        lon: 0, lat: 0, targetLon: 0, targetLat: 0,
+        hotspots: [], vrMode: false, gyroEnabled: false, rafId: null,
+        currentObjectUrl: null,
+        hotspotJustClicked: false,
+        gazeTargetId: null, gazeStartTime: 0, gazeTriggered: false
+      };
+      state.camera.position.set(0, 0, 0);
+      state.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      state.renderer.setSize(containerEl.clientWidth, containerEl.clientHeight);
+      if ('SRGBColorSpace' in THREE) state.renderer.outputColorSpace = THREE.SRGBColorSpace;
+      else state.renderer.outputEncoding = THREE.sRGBEncoding;
+      containerEl.prepend(state.renderer.domElement);
+
+      const geometry = new THREE.SphereGeometry(500, 128, 96);
+      geometry.scale(-1, 1, 1);
+
+      // Map para reutilizar elementos DOM de hotspots sem recriar a cada frame
+      const hotspotElements = new Map();
+
+      const clearHotspotElements = () => {
+        hotspotElements.forEach(el => el.remove());
+        hotspotElements.clear();
+        hotspotsLayerEl.innerHTML = '';
+      };
+
+      const setCameraView = (lon, lat) => {
+        state.lon = lon;
+        state.targetLon = lon;
+        state.lat = lat;
+        state.targetLat = lat;
+      };
+
+      const loadBlob = (blob, initialLon = 0, initialLat = 0) => {
+        if (state.currentObjectUrl) URL.revokeObjectURL(state.currentObjectUrl);
+        const url = URL.createObjectURL(blob);
+        state.currentObjectUrl = url;
+        state.gazeTargetId = null;
+        state.gazeStartTime = 0;
+        state.gazeTriggered = false;
+        setCameraView(initialLon, initialLat);
+
+        new THREE.TextureLoader().load(url, (texture) => {
+          texture.anisotropy = state.renderer.capabilities.getMaxAnisotropy();
+          texture.minFilter = THREE.LinearMipmapLinearFilter;
+          texture.magFilter = THREE.LinearFilter;
+          if ('SRGBColorSpace' in THREE) texture.colorSpace = THREE.SRGBColorSpace;
+          else texture.encoding = THREE.sRGBEncoding;
+          const material = new THREE.MeshBasicMaterial({ map: texture });
+          if (state.mesh) {
+            state.mesh.material.map?.dispose();
+            state.mesh.material.dispose();
+            state.scene.remove(state.mesh);
+          }
+          state.mesh = new THREE.Mesh(geometry, material);
+          state.scene.add(state.mesh);
+        });
+      };
+
+      const getOrCreateHotspotEl = (key, hs, showLabel) => {
+        if (hotspotElements.has(key)) return hotspotElements.get(key);
+        const pin = document.createElement('button');
+        pin.type = 'button';
+        pin.className = 'hotspot-pin pointer-events-auto focus:outline-none';
+        pin.style.display = 'none';
+        pin.innerHTML = `
+          <div class="w-9 h-9 rounded-full bg-gold-500/80 border-2 border-white/80 shadow-xl flex items-center justify-center text-obsidian pointer-events-none">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </div>
+          ${showLabel ? `<span class="hotspot-label bg-black/70 text-white text-xs font-medium px-2.5 py-1 rounded-lg border border-gold-500/40">${hs.label || 'Ir'}</span>` : ''}
+        `;
+
+        const trigger = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          state.isDragging = false;
+          state.hotspotJustClicked = true;
+          setTimeout(() => { state.hotspotJustClicked = false; }, 220);
+          if (typeof hs.onClick === 'function') hs.onClick();
         };
 
-        const state = {
-            prints: [],
-            activePrintId: null,
-            viewMode: 'split', // 'split' | 'final'
-            splitPercent: 50,
-            adjustments: { ...DEFAULT_ADJUSTMENTS },
-            isRendering: false
-        };
+        pin.addEventListener('pointerdown', (e) => { e.stopPropagation(); state.isDragging = false; });
+        pin.addEventListener('mousedown', (e) => { e.stopPropagation(); state.isDragging = false; });
+        pin.addEventListener('touchstart', (e) => { e.stopPropagation(); state.isDragging = false; }, { passive: true });
+        pin.addEventListener('click', trigger);
 
-        // ==================== REFERÊNCIAS DOM ====================
-        const printsQueueList = document.getElementById('printsQueueList');
-        const printsCountBadge = document.getElementById('printsCountBadge');
-        const queueSummary = document.getElementById('queueSummary');
+        hotspotsLayerEl.appendChild(pin);
+        hotspotElements.set(key, pin);
+        return pin;
+      };
 
-        const aiPromptTextarea = document.getElementById('aiPromptTextarea');
-        const btnClearAiPrompt = document.getElementById('btnClearAiPrompt');
-        const promptSavedBadge = document.getElementById('promptSavedBadge');
-        const aiHistoryWrapper = document.getElementById('aiHistoryWrapper');
-        const aiPromptHistoryList = document.getElementById('aiPromptHistoryList');
-        const btnClearAiHistory = document.getElementById('btnClearAiHistory');
-        const inputAiTextures = document.getElementById('inputAiTextures');
-        const btnAddAiTexture = document.getElementById('btnAddAiTexture');
-        const aiTexturesCount = document.getElementById('aiTexturesCount');
-        const aiTexturesPreview = document.getElementById('aiTexturesPreview');
-        // ==================== SINCRONIZAÇÃO DE INSTRUÇÕES, HISTÓRICO E TEXTURAS DA IA ====================
-        function renderAiPromptHistory(active) {
-            if (!active || !Array.isArray(active.promptHistory) || active.promptHistory.length === 0) {
-                aiHistoryWrapper.classList.add('hidden');
-                aiHistoryWrapper.classList.remove('flex');
-                aiPromptHistoryList.innerHTML = '';
-                return;
+      const setHotspots = (list) => {
+        state.hotspots = list || [];
+        clearHotspotElements();
+      };
+
+      const renderHotspots = () => {
+        const w = containerEl.clientWidth, h = containerEl.clientHeight;
+        let hoveredGazeHs = null;
+        const activeKeys = new Set();
+
+        if (state.vrMode) {
+          const eyeW = w / 2;
+          const eyeCamera = state.camera.clone();
+          eyeCamera.aspect = eyeW / h;
+          eyeCamera.updateProjectionMatrix();
+
+          const leftCenterX = eyeW / 2, rightCenterX = eyeW + eyeW / 2, centerY = h / 2;
+
+          state.hotspots.forEach((hs) => {
+            const vec = new THREE.Vector3(hs.x, hs.y, hs.z).project(eyeCamera);
+            if (vec.z > 1) return;
+            const localX = (vec.x * 0.5 + 0.5) * eyeW;
+            const y = (-vec.y * 0.5 + 0.5) * h;
+            if (y < -40 || y > h + 40) return;
+
+            if (localX >= -40 && localX <= eyeW + 40) {
+              const lx = localX;
+              if (enableGaze && state.gyroEnabled && Math.hypot(lx - leftCenterX, y - centerY) < 38) {
+                hoveredGazeHs = hs;
+              }
+              const kL = `${hs.id}_L`;
+              activeKeys.add(kL);
+              const elL = getOrCreateHotspotEl(kL, hs, false);
+              elL.style.display = 'block';
+              elL.style.left = `${lx}px`;
+              elL.style.top = `${y}px`;
+
+              const rx = eyeW + localX;
+              if (enableGaze && state.gyroEnabled && Math.hypot(rx - rightCenterX, y - centerY) < 38) {
+                hoveredGazeHs = hs;
+              }
+              const kR = `${hs.id}_R`;
+              activeKeys.add(kR);
+              const elR = getOrCreateHotspotEl(kR, hs, false);
+              elR.style.display = 'block';
+              elR.style.left = `${rx}px`;
+              elR.style.top = `${y}px`;
             }
-            aiHistoryWrapper.classList.remove('hidden');
-            aiHistoryWrapper.classList.add('flex');
-            aiPromptHistoryList.innerHTML = '';
+          });
+        } else {
+          const centerX = w / 2, centerY = h / 2;
+          state.hotspots.forEach((hs) => {
+            const vec = new THREE.Vector3(hs.x, hs.y, hs.z).project(state.camera);
+            if (vec.z > 1) return;
+            const x = (vec.x * 0.5 + 0.5) * w, y = (-vec.y * 0.5 + 0.5) * h;
+            if (x < -40 || x > w + 40 || y < -40 || y > h + 40) return;
 
-            active.promptHistory.forEach((entry, idx) => {
-                const row = document.createElement('div');
-                row.className = 'flex items-start gap-1.5 px-2 py-1 rounded-md bg-graphiteLight/80 border border-borderSubtle text-[11px] text-gray-300';
-                const texCount = Array.isArray(entry.textures) ? entry.textures.length : (entry.textureCount || 0);
-                const textSafe = String(entry.text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                row.innerHTML = `
-                    <span class="text-[10px] font-mono text-gold shrink-0 mt-0.5">#${idx + 1}</span>
-                    <span class="flex-1 break-words leading-snug">${textSafe || '<em>Realismo padrão (sem texto)</em>'}</span>
-                    ${texCount > 0 ? `<span class="shrink-0 px-1.5 py-0.2 rounded bg-gold/15 text-gold text-[9px] font-mono" title="${texCount} textura(s) anexada(s)">+${texCount} tex</span>` : ''}
-                `;
-                aiPromptHistoryList.appendChild(row);
+            if (enableGaze && state.gyroEnabled) {
+              if (Math.hypot(x - centerX, y - centerY) < 38) hoveredGazeHs = hs;
+            }
+            const k = `${hs.id}_S`;
+            activeKeys.add(k);
+            const el = getOrCreateHotspotEl(k, hs, true);
+            el.style.display = 'block';
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+          });
+        }
+
+        hotspotElements.forEach((el, key) => {
+          if (!activeKeys.has(key)) el.style.display = 'none';
+        });
+
+        if (enableGaze) {
+          const single = document.getElementById('gaze-reticle-single');
+          const vrLeft = document.getElementById('gaze-reticle-vr-left');
+          const vrRight = document.getElementById('gaze-reticle-vr-right');
+          const targets = state.vrMode ? [vrLeft, vrRight] : [single];
+          const hiddenTargets = state.vrMode ? [single] : [vrLeft, vrRight];
+
+          hiddenTargets.forEach(el => {
+            if (!el) return;
+            el.classList.remove('active', 'gazing');
+            const p = el.querySelector('.gaze-ring-progress');
+            if (p) p.style.strokeDashoffset = GAZE_CIRCUMFERENCE;
+          });
+
+          if (!state.gyroEnabled) {
+            targets.forEach(el => {
+              if (!el) return;
+              el.classList.remove('active', 'gazing');
+              const p = el.querySelector('.gaze-ring-progress');
+              if (p) p.style.strokeDashoffset = GAZE_CIRCUMFERENCE;
             });
-            aiPromptHistoryList.scrollTop = aiPromptHistoryList.scrollHeight;
-        }
-
-        function renderAiTexturesPreview(active) {
-            const list = active && Array.isArray(active.pendingTextures) ? active.pendingTextures : [];
-            btnAddAiTexture.disabled = !active;
-            aiTexturesCount.textContent = `${list.length} img`;
-
-            if (!active || list.length === 0) {
-                aiTexturesPreview.classList.add('hidden');
-                aiTexturesPreview.classList.remove('flex');
-                aiTexturesPreview.innerHTML = '';
-                return;
-            }
-
-            aiTexturesPreview.classList.remove('hidden');
-            aiTexturesPreview.classList.add('flex');
-            aiTexturesPreview.innerHTML = '';
-
-            list.forEach((tex) => {
-                const wrap = document.createElement('div');
-                wrap.className = 'relative group w-11 h-11 rounded-lg overflow-hidden border border-gold/40 bg-obsidian shrink-0';
-                wrap.title = tex.name || 'Textura';
-                wrap.innerHTML = `
-                    <img src="${tex.src}" alt="${tex.name || 'Textura'}" class="w-full h-full object-cover">
-                    <button type="button" class="remove-tex-btn absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-obsidian/90 border border-borderSubtle text-gray-200 hover:text-red-400 flex items-center justify-center text-[10px] leading-none transition" title="Remover textura">
-                        ×
-                    </button>
-                `;
-                wrap.querySelector('.remove-tex-btn').addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    active.pendingTextures = active.pendingTextures.filter(t => t.id !== tex.id);
-                    renderAiTexturesPreview(active);
-                    saveState();
-                });
-                aiTexturesPreview.appendChild(wrap);
-            });
-        }
-
-        function syncAiPromptField() {
-            const active = state.prints.find(p => p.id === state.activePrintId);
-            aiPromptTextarea.value = active && active.aiPrompt ? active.aiPrompt : '';
-            aiPromptTextarea.disabled = !active;
-            aiPromptTextarea.placeholder = active
-                ? "Ex.: trocar o piso por porcelanato cinza acetinado, deixar a madeira da marcenaria mais escura..."
-                : "Selecione ou envie um print para adicionar instruções...";
-            const countWithPrompt = state.prints.filter(p => p.aiPrompt && p.aiPrompt.trim().length > 0).length;
-            promptSavedBadge.textContent = `${countWithPrompt} instrução(ões)`;
-            renderAiPromptHistory(active);
-            renderAiTexturesPreview(active);
-        }
-
-        btnClearAiHistory.addEventListener('click', () => {
-            const active = state.prints.find(p => p.id === state.activePrintId);
-            if (!active) return;
-            active.promptHistory = [];
-            renderAiPromptHistory(active);
-            saveState();
-            showToast('Histórico de instruções limpo.');
-        });
-
-        btnAddAiTexture.addEventListener('click', () => {
-            const active = state.prints.find(p => p.id === state.activePrintId);
-            if (!active) {
-                showToast('Selecione ou envie um print antes de anexar texturas.');
-                return;
-            }
-            inputAiTextures.click();
-        });
-
-        inputAiTextures.addEventListener('change', (e) => {
-            const active = state.prints.find(p => p.id === state.activePrintId);
-            if (!active || !e.target.files || e.target.files.length === 0) return;
-            const imageFiles = Array.from(e.target.files).filter(f => f.type.startsWith('image/'));
-            if (imageFiles.length === 0) {
-                showToast('Selecione imagens válidas (PNG, JPG ou WEBP).');
-                e.target.value = '';
-                return;
-            }
-            if (!Array.isArray(active.pendingTextures)) {
-                active.pendingTextures = [];
-            }
-            let loaded = 0;
-            imageFiles.forEach((file, idx) => {
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    active.pendingTextures.push({
-                        id: 'tex-' + Date.now() + '-' + idx,
-                        name: file.name,
-                        src: ev.target.result
-                    });
-                    loaded++;
-                    if (loaded === imageFiles.length) {
-                        renderAiTexturesPreview(active);
-                        saveState();
-                        showToast(`${imageFiles.length} textura(s) anexada(s) à instrução!`);
-                    }
-                };
-                reader.readAsDataURL(file);
-            });
-            e.target.value = '';
-        });
-
-        aiPromptTextarea.addEventListener('input', () => {
-            const active = state.prints.find(p => p.id === state.activePrintId);
-            if (!active) return;
-            active.aiPrompt = aiPromptTextarea.value;
-            const countWithPrompt = state.prints.filter(p => p.aiPrompt && p.aiPrompt.trim().length > 0).length;
-            promptSavedBadge.textContent = `${countWithPrompt} instrução(ões)`;
-            saveState();
-        });
-
-        btnClearAiPrompt.addEventListener('click', () => {
-            const active = state.prints.find(p => p.id === state.activePrintId);
-            if (!active) return;
-            active.aiPrompt = '';
-            syncAiPromptField();
-            saveState();
-            showToast('Instruções limpas para este print.');
-        });
-
-        // ==================== FILA DE PRINTS ====================
-        function renderPrintsQueue() {
-            printsCountBadge.textContent = state.prints.length;
-            queueSummary.textContent = `${state.prints.length} ${state.prints.length === 1 ? 'imagem' : 'imagens'}`;
-            printsQueueList.innerHTML = '';
-
-            if (state.prints.length === 0) {
-                printsQueueList.innerHTML = '';
-                return;
-            }
-
-            state.prints.forEach(item => {
-                const isActive = item.id === state.activePrintId;
-                const badgeClass = item.status === 'Pronto'
-                    ? 'text-emerald-400 bg-emerald-400/10 border-emerald-400/30'
-                    : item.status === 'Renderizando'
-                    ? 'text-gold bg-gold/10 border-gold/30'
-                    : item.status === 'Erro'
-                    ? 'text-red-400 bg-red-400/10 border-red-400/30'
-                    : 'text-gray-400 bg-borderSubtle border-transparent';
-
-                const card = document.createElement('div');
-                card.className = `flex items-center gap-2.5 p-2 rounded-xl border cursor-pointer transition ${
-                    isActive ? 'bg-graphiteLight border-gold/60 shadow-md' : 'bg-obsidian/40 border-borderSubtle hover:border-gray-600'
-                }`;
-                card.innerHTML = `
-                    <img src="${item.src}" alt="${item.name}" class="w-12 h-9 object-cover rounded-lg border border-borderSubtle shrink-0 bg-obsidian">
-                    <div class="flex-1 min-w-0">
-                        <p class="text-xs font-medium text-gray-200 truncate">${item.name}</p>
-                        <span class="inline-block mt-0.5 px-1.5 py-0.2 text-[10px] rounded border ${badgeClass}">${item.status}</span>
-                    </div>
-                    <button class="delete-print-btn p-1.5 text-gray-500 hover:text-red-400 transition shrink-0" title="Excluir print">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                    </button>
-                `;
-
-                card.addEventListener('click', (e) => {
-                    if (e.target.closest('.delete-print-btn')) return;
-                    state.activePrintId = item.id;
-                    updateActivePreview();
-                    renderPrintsQueue();
-                    saveState();
-                });
-
-                card.querySelector('.delete-print-btn').addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    state.prints = state.prints.filter(p => p.id !== item.id);
-                    if (state.activePrintId === item.id) {
-                        state.activePrintId = state.prints.length > 0 ? state.prints[0].id : null;
-                    }
-                    renderPrintsQueue();
-                    updateActivePreview();
-                    saveState();
-                    showToast('Print removido da memória.');
-                });
-
-                printsQueueList.appendChild(card);
-            });
-            lucide.createIcons();
-        }
-
-        // ==================== COMPARADOR & PREVIEW ====================
-        function syncBeforeImageWidth() {
-            if (!compareContainer.classList.contains('hidden')) {
-                const rect = compareContainer.getBoundingClientRect();
-                if (rect.width > 0 && rect.height > 0) {
-                    imgBefore.style.width = `${rect.width}px`;
-                    imgBefore.style.height = `${rect.height}px`;
-                }
-            }
-        }
-
-        const resizeObserver = new ResizeObserver(() => {
-            syncBeforeImageWidth();
-        });
-        resizeObserver.observe(compareContainer);
-
-        function setSplitPosition(percent) {
-            const clamped = Math.max(0, Math.min(100, percent));
-            state.splitPercent = clamped;
-            compareBeforeWrap.style.width = `${clamped}%`;
-            compareHandle.style.left = `${clamped}%`;
-        }
-
-        let isDraggingSplit = false;
-        function updateSplitFromClientX(clientX) {
-            const rect = compareContainer.getBoundingClientRect();
-            if (rect.width === 0) return;
-            const pct = ((clientX - rect.left) / rect.width) * 100;
-            setSplitPosition(pct);
-        }
-
-        compareHandle.addEventListener('mousedown', () => { isDraggingSplit = true; });
-        compareContainer.addEventListener('mousedown', (e) => {
-            if (state.viewMode !== 'split') return;
-            isDraggingSplit = true;
-            updateSplitFromClientX(e.clientX);
-        });
-        window.addEventListener('mousemove', (e) => {
-            if (!isDraggingSplit) return;
-            updateSplitFromClientX(e.clientX);
-        });
-        window.addEventListener('mouseup', () => { isDraggingSplit = false; });
-
-        compareContainer.addEventListener('touchstart', (e) => {
-            if (state.viewMode !== 'split') return;
-            isDraggingSplit = true;
-            if (e.touches[0]) updateSplitFromClientX(e.touches[0].clientX);
-        }, { passive: true });
-        window.addEventListener('touchmove', (e) => {
-            if (!isDraggingSplit || !e.touches[0]) return;
-            updateSplitFromClientX(e.touches[0].clientX);
-        }, { passive: true });
-        window.addEventListener('touchend', () => { isDraggingSplit = false; });
-
-        // Alternador Comparador / Render Final
-        const btnViewSplit = document.getElementById('btnViewSplit');
-        const btnViewFinal = document.getElementById('btnViewFinal');
-
-        function applyViewMode(mode) {
-            state.viewMode = mode;
-            if (mode === 'split') {
-                btnViewSplit.className = 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-medium transition bg-graphiteLight text-gold whitespace-nowrap';
-                btnViewFinal.className = 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-medium transition text-gray-400 hover:text-white whitespace-nowrap';
-                compareBeforeWrap.classList.remove('hidden');
-                compareHandle.classList.remove('hidden');
-                labelAfter.textContent = 'Depois';
-                setSplitPosition(state.splitPercent);
+            state.gazeTargetId = null;
+            state.gazeTriggered = false;
+          } else {
+            let ratio = 0;
+            if (hoveredGazeHs && !state.gazeTriggered) {
+              if (state.gazeTargetId !== hoveredGazeHs.id) {
+                state.gazeTargetId = hoveredGazeHs.id;
+                state.gazeStartTime = performance.now();
+              }
+              ratio = Math.min(1, (performance.now() - state.gazeStartTime) / GAZE_DWELL_MS);
+              if (ratio >= 1) {
+                state.gazeTriggered = true;
+                ratio = 0;
+                hoveredGazeHs.onClick?.();
+              }
             } else {
-                btnViewFinal.className = 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-medium transition bg-graphiteLight text-gold whitespace-nowrap';
-                btnViewSplit.className = 'px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-medium transition text-gray-400 hover:text-white whitespace-nowrap';
-                compareBeforeWrap.classList.add('hidden');
-                compareHandle.classList.add('hidden');
-                labelAfter.textContent = 'Render Final';
-            }
-        }
-
-        btnViewSplit.addEventListener('click', () => applyViewMode('split'));
-        btnViewFinal.addEventListener('click', () => applyViewMode('final'));
-
-        function computeCanvasFilterString() {
-            const { brightness, contrast, highlights, shadows, temp, realism } = state.adjustments;
-            const b = Math.round((brightness * highlights) / 100);
-            const c = Math.round((contrast * realism) / 100);
-            const s = Math.round(shadows);
-            const sepia = temp > 0 ? Math.min(40, temp) : 0;
-            const hue = temp < 0 ? temp * 0.8 : 0;
-            return `brightness(${b}%) contrast(${c}%) saturate(${s}%) sepia(${sepia}%) hue-rotate(${hue}deg)`;
-        }
-
-        function applyAdjustmentsToPreview() {
-            document.getElementById('valBrightness').textContent = `${state.adjustments.brightness}%`;
-            document.getElementById('valAmbient').textContent = `${state.adjustments.ambient}%`;
-            document.getElementById('valContrast').textContent = `${state.adjustments.contrast}%`;
-            document.getElementById('valHighlights').textContent = `${state.adjustments.highlights}%`;
-            document.getElementById('valShadows').textContent = `${state.adjustments.shadows}%`;
-            document.getElementById('valTemp').textContent = `${state.adjustments.temp}`;
-            document.getElementById('valRealism').textContent = `${state.adjustments.realism}%`;
-
-            imgAfter.style.filter = computeCanvasFilterString();
-
-            if (state.adjustments.ambient < 0) {
-                ambientOverlay.style.backgroundColor = `rgba(0, 0, 0, ${Math.min(0.65, Math.abs(state.adjustments.ambient) / 100)})`;
-            } else if (state.adjustments.ambient > 0) {
-                ambientOverlay.style.backgroundColor = `rgba(255, 248, 230, ${Math.min(0.25, state.adjustments.ambient / 160)})`;
-            } else {
-                ambientOverlay.style.backgroundColor = 'transparent';
-            }
-        }
-
-        function updateUndoRedoButtons() {
-            const active = state.prints.find(p => p.id === state.activePrintId);
-            if (!active || !Array.isArray(active.aiHistory) || active.aiHistory.length === 0) {
-                btnUndoAi.disabled = true;
-                btnRedoAi.disabled = true;
-                return;
-            }
-            const idx = typeof active.aiHistoryIndex === 'number' ? active.aiHistoryIndex : active.aiHistory.length - 1;
-            btnUndoAi.disabled = idx <= 0;
-            btnRedoAi.disabled = idx >= active.aiHistory.length - 1;
-        }
-
-        btnUndoAi.addEventListener('click', () => {
-            const active = state.prints.find(p => p.id === state.activePrintId);
-            if (!active || !Array.isArray(active.aiHistory) || active.aiHistory.length === 0) return;
-            const currentIdx = typeof active.aiHistoryIndex === 'number' ? active.aiHistoryIndex : active.aiHistory.length - 1;
-            if (currentIdx <= 0) return;
-            active.aiHistoryIndex = currentIdx - 1;
-            active.renderedSrc = active.aiHistory[active.aiHistoryIndex];
-            active.status = active.aiHistoryIndex === 0 && !active.renderedSrc ? 'Aguardando' : 'Pronto';
-            updateActivePreview();
-            renderPrintsQueue();
-            saveState();
-            showToast('Ajuste da IA desfeito.');
-        });
-
-        btnRedoAi.addEventListener('click', () => {
-            const active = state.prints.find(p => p.id === state.activePrintId);
-            if (!active || !Array.isArray(active.aiHistory) || active.aiHistory.length === 0) return;
-            const currentIdx = typeof active.aiHistoryIndex === 'number' ? active.aiHistoryIndex : active.aiHistory.length - 1;
-            if (currentIdx >= active.aiHistory.length - 1) return;
-            active.aiHistoryIndex = currentIdx + 1;
-            active.renderedSrc = active.aiHistory[active.aiHistoryIndex];
-            active.status = 'Pronto';
-            updateActivePreview();
-            renderPrintsQueue();
-            saveState();
-            showToast('Ajuste da IA refeito.');
-        });
-
-        function updateActivePreview() {
-            const active = state.prints.find(p => p.id === state.activePrintId);
-            if (!active) {
-                compareContainer.classList.add('hidden');
-                emptyStateStage.classList.remove('hidden');
-                imgBefore.src = '';
-                imgAfter.src = '';
-                activeImageName.textContent = 'Nenhum print selecionado';
-                activeImageName.className = 'text-xs font-medium text-gray-400 truncate';
-                activeImageTag.textContent = 'Aguardando';
-                activeImageTag.className = 'hidden sm:inline-block px-2 py-0.5 text-[10px] rounded bg-borderSubtle text-gray-400 border border-borderSubtle shrink-0';
-                activeStatusDot.className = 'w-2 h-2 rounded-full bg-gray-500 shrink-0';
-                syncAiPromptField();
-                updateUndoRedoButtons();
-                return;
+              state.gazeTargetId = null;
+              state.gazeTriggered = false;
             }
 
-            emptyStateStage.classList.add('hidden');
-            compareContainer.classList.remove('hidden');
-            imgBefore.src = active.src;
-            imgAfter.src = active.renderedSrc || active.src;
-
-            activeImageName.textContent = active.name;
-            activeImageName.className = 'text-xs font-medium text-gray-200 truncate';
-            activeImageTag.textContent = active.status === 'Pronto' ? 'Renderizado' : active.status;
-            activeImageTag.className = active.status === 'Erro'
-                ? 'hidden sm:inline-block px-2 py-0.5 text-[10px] rounded bg-red-400/15 text-red-400 border border-red-400/30 shrink-0'
-                : 'hidden sm:inline-block px-2 py-0.5 text-[10px] rounded bg-gold/15 text-gold border border-gold/30 shrink-0';
-            activeStatusDot.className = active.status === 'Pronto'
-                ? 'w-2 h-2 rounded-full bg-emerald-400 shrink-0'
-                : active.status === 'Erro'
-                ? 'w-2 h-2 rounded-full bg-red-400 shrink-0'
-                : 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
-
-            syncBeforeImageWidth();
-            applyViewMode(state.viewMode);
-            applyAdjustmentsToPreview();
-            syncAiPromptField();
-            updateUndoRedoButtons();
-        }
-
-        // ==================== LISTENERS DE SLIDERS ====================
-        [
-            [sliderBrightness, 'brightness'],
-            [sliderAmbient, 'ambient'],
-            [sliderContrast, 'contrast'],
-            [sliderHighlights, 'highlights'],
-            [sliderShadows, 'shadows'],
-            [sliderTemp, 'temp'],
-            [sliderRealism, 'realism']
-        ].forEach(([el, key]) => {
-            el.addEventListener('input', () => {
-                state.adjustments[key] = Number(el.value);
-                applyAdjustmentsToPreview();
-                saveState();
+            targets.forEach(el => {
+              if (!el) return;
+              el.classList.add('active');
+              el.classList.toggle('gazing', Boolean(hoveredGazeHs && !state.gazeTriggered));
+              const p = el.querySelector('.gaze-ring-progress');
+              if (p) p.style.strokeDashoffset = GAZE_CIRCUMFERENCE * (1 - ratio);
             });
-        });
-
-        document.getElementById('btnResetAdjustments').addEventListener('click', () => {
-            state.adjustments = { ...DEFAULT_ADJUSTMENTS };
-            sliderBrightness.value = DEFAULT_ADJUSTMENTS.brightness;
-            sliderAmbient.value = DEFAULT_ADJUSTMENTS.ambient;
-            sliderContrast.value = DEFAULT_ADJUSTMENTS.contrast;
-            sliderHighlights.value = DEFAULT_ADJUSTMENTS.highlights;
-            sliderShadows.value = DEFAULT_ADJUSTMENTS.shadows;
-            sliderTemp.value = DEFAULT_ADJUSTMENTS.temp;
-            sliderRealism.value = DEFAULT_ADJUSTMENTS.realism;
-            applyAdjustmentsToPreview();
-            saveState();
-            showToast('Ajustes resetados para o padrão.');
-        });
-
-        // ==================== UPLOAD DE PRINTS ====================
-        const dropZonePrints = document.getElementById('dropZonePrints');
-        const inputPrints = document.getElementById('inputPrints');
-
-        dropZonePrints.addEventListener('click', () => inputPrints.click());
-
-        dropZonePrints.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            dropZonePrints.classList.add('border-gold', 'bg-gold/10');
-        });
-        dropZonePrints.addEventListener('dragleave', () => {
-            dropZonePrints.classList.remove('border-gold', 'bg-gold/10');
-        });
-        dropZonePrints.addEventListener('drop', (e) => {
-            e.preventDefault();
-            dropZonePrints.classList.remove('border-gold', 'bg-gold/10');
-            handlePrintFiles(e.dataTransfer.files);
-        });
-        inputPrints.addEventListener('change', (e) => {
-            handlePrintFiles(e.target.files);
-            e.target.value = '';
-        });
-
-        function handlePrintFiles(files) {
-            if (!files || files.length === 0) return;
-            const imageFiles = Array.from(files).filter(f => f.type.startsWith('image/'));
-            if (imageFiles.length === 0) {
-                showToast('Selecione arquivos de imagem válidos (PNG, JPG ou WEBP).');
-                return;
-            }
-
-            let loaded = 0;
-            imageFiles.forEach((file, idx) => {
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    const id = 'print-' + Date.now() + '-' + idx;
-                    state.prints.unshift({
-                        id,
-                        name: file.name,
-                        src: ev.target.result,
-                        renderedSrc: null,
-                        aiHistory: [],
-                        aiHistoryIndex: -1,
-                        aiPrompt: '',
-                        promptHistory: [],
-                        pendingTextures: [],
-                        status: 'Aguardando'
-                    });
-                    state.activePrintId = id;
-                    loaded++;
-                    if (loaded === imageFiles.length) {
-                        renderPrintsQueue();
-                        updateActivePreview();
-                        saveState();
-                        showToast(`${imageFiles.length} print(s) adicionado(s) e salvo(s) na memória!`);
-                    }
-                };
-                reader.readAsDataURL(file);
-            });
+          }
         }
+      };
 
-        // ==================== RENDERIZAÇÃO REAL VIA IA (GEMINI 3.1 FLASH IMAGE) ====================
-        function parseDataUrl(dataUrl) {
-            const match = String(dataUrl).match(/^data:([^;]+);base64,(.+)$/);
-            if (!match) {
-                return { mimeType: 'image/png', data: dataUrl };
-            }
-            return { mimeType: match[1], data: match[2] };
+      const animate = () => {
+        state.rafId = requestAnimationFrame(animate);
+        state.lon += (state.targetLon - state.lon) * 0.12;
+        state.lat += (state.targetLat - state.lat) * 0.12;
+        state.lat = Math.max(-85, Math.min(85, state.lat));
+        const phi = THREE.MathUtils.degToRad(90 - state.lat), theta = THREE.MathUtils.degToRad(state.lon);
+        state.camera.lookAt(500 * Math.sin(phi) * Math.cos(theta), 500 * Math.cos(phi), 500 * Math.sin(phi) * Math.sin(theta));
+        const w = containerEl.clientWidth, h = containerEl.clientHeight;
+        if (state.vrMode) {
+          state.renderer.setScissorTest(true);
+          state.camera.aspect = (w / 2) / h; state.camera.updateProjectionMatrix();
+          state.renderer.setViewport(0, 0, w / 2, h); state.renderer.setScissor(0, 0, w / 2, h); state.renderer.render(state.scene, state.camera);
+          state.renderer.setViewport(w / 2, 0, w / 2, h); state.renderer.setScissor(w / 2, 0, w / 2, h); state.renderer.render(state.scene, state.camera);
+          state.renderer.setScissorTest(false);
+        } else {
+          state.camera.aspect = w / h; state.camera.updateProjectionMatrix();
+          state.renderer.setViewport(0, 0, w, h); state.renderer.render(state.scene, state.camera);
         }
+        renderHotspots();
+      };
+      animate();
 
-        function compressDataUrlForAI(dataUrl, maxDim = 1536, quality = 0.85) {
-            return new Promise((resolve) => {
-                const img = new Image();
-                img.onload = () => {
-                    const w = img.naturalWidth || img.width;
-                    const h = img.naturalHeight || img.height;
-                    if (!w || !h) {
-                        resolve(dataUrl);
-                        return;
-                    }
-                    const scale = Math.min(1, maxDim / Math.max(w, h));
-                    const outW = Math.max(1, Math.round(w * scale));
-                    const outH = Math.max(1, Math.round(h * scale));
-                    const canvas = document.createElement('canvas');
-                    canvas.width = outW;
-                    canvas.height = outH;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, outW, outH);
-                    try {
-                        resolve(canvas.toDataURL('image/jpeg', quality));
-                    } catch (_) {
-                        resolve(dataUrl);
-                    }
-                };
-                img.onerror = () => resolve(dataUrl);
-                img.src = dataUrl;
-            });
+      let moved = false;
+      const dom = state.renderer.domElement;
+      const onDown = (x, y) => { state.isDragging = true; moved = false; state.startX = x; state.startY = y; };
+      const onMove = (x, y) => {
+        if (!state.isDragging) return;
+        const dx = x - state.startX, dy = y - state.startY;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+        state.targetLon -= dx * 0.16; state.targetLat += dy * 0.16;
+        state.startX = x; state.startY = y;
+      };
+      const onUp = (e) => {
+        state.isDragging = false;
+        if (state.hotspotJustClicked) return;
+        if (!moved && onCanvasClick && state.mesh) {
+          const rect = dom.getBoundingClientRect();
+          const cx = e.clientX ?? (e.changedTouches?.[0]?.clientX || 0);
+          const cy = e.clientY ?? (e.changedTouches?.[0]?.clientY || 0);
+          const mouse = new THREE.Vector2(((cx - rect.left) / rect.width) * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
+          const ray = new THREE.Raycaster(); ray.setFromCamera(mouse, state.camera);
+          const hits = ray.intersectObject(state.mesh);
+          if (hits.length) onCanvasClick(hits[0].point);
         }
+      };
 
-        function buildRenderPrompt(printItem) {
-            const resolutionMap = {
-                '1280': '720p HD (1280px width)',
-                '1920': '1080p Full HD (1920px width)',
-                '3840': '4K Ultra HD (3840px width)'
-            };
-            const resLabel = resolutionMap[resolutionSelect.value] || '1080p Full HD';
+      dom.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+      dom.addEventListener('touchstart', (e) => onDown(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      dom.addEventListener('touchmove', (e) => onMove(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      dom.addEventListener('touchend', onUp);
+      dom.addEventListener('wheel', (e) => { state.camera.fov = Math.max(45, Math.min(95, state.camera.fov + e.deltaY * 0.04)); state.camera.updateProjectionMatrix(); }, { passive: true });
 
-            const ambientVal = state.adjustments.ambient;
-            let lightingDesc = 'Balanced, natural architectural daylight combined with subtle warm interior artificial lighting.';
-            if (ambientVal < -10) {
-                lightingDesc = 'Moody, dimmed interior ambient lighting with soft realistic shadows and warm accent lights.';
-            } else if (ambientVal > 10) {
-                lightingDesc = 'Bright, airy natural daylight illuminating the entire interior evenly.';
-            }
+      const onResize = () => { if (containerEl.clientWidth && containerEl.clientHeight) state.renderer.setSize(containerEl.clientWidth, containerEl.clientHeight); };
+      window.addEventListener('resize', onResize);
 
-            const userInstructions = (printItem && printItem.aiPrompt ? printItem.aiPrompt : '').trim();
-            const textures = printItem && Array.isArray(printItem.pendingTextures) ? printItem.pendingTextures : [];
-
-            const texturesBlock = textures.length > 0
-                ? `ATTACHED REFERENCE TEXTURE IMAGES (${textures.length}):\n` +
-                  textures.map((t, i) => `- Reference Image #${i + 2}: "${t.name || 'texture'}"`).join('\n') +
-                  '\nApply these attached reference texture images STRICTLY and ONLY to the exact surfaces or objects specified by the user instructions below. Do not apply them anywhere else.'
-                : 'ATTACHED REFERENCE TEXTURE IMAGES: None.';
-
-            const instructionsBlock = userInstructions
-                ? `USER EXPLICIT INSTRUCTIONS (in Portuguese — FOLLOW WITH 100% OBEDIENCE):\n"${userInstructions}"\nAPPLY ONLY what the user explicitly requested above. Do NOT change any other object, color, material, layout, or element that was not mentioned.`
-                : 'USER EXPLICIT INSTRUCTIONS: None. Do NOT change any object, color, layout, or design — ONLY enhance photorealism of the existing materials and lighting.';
-
-            return [
-                'TASK: Act as an ultra-obedient, selective architectural rendering engine. Transform the FIRST image (the original 3D architectural screenshot) into a hyper-realistic architectural photograph.',
-                'ZERO-HALLUCINATION / STRICT PRESERVATION RULE:\n- Keep EXACTLY 100% of the same aspect ratio, framing, dimensions, perspective, camera angle, walls, doors, windows, furniture, and every single object present in the original screenshot.\n- DO NOT add, DO NOT remove, DO NOT move, DO NOT redesign, and DO NOT complete ANY furniture, decor, object, or architectural element that the user did not explicitly request.\n- DO NOT alter any unmentioned area or object.',
-                'SELECTIVE MATERIAL REALISM ONLY: Recognize the existing materials already visible in the scene — glass (vidro), millwork/cabinetry (marcenaria), stone (pedra), wood (madeira), plastic (plástico), fabric (tecido), metal (metal), plants and organic elements (plantas e elementos orgânicos) — and render ONLY their photorealism, surface textures, reflections, global illumination, ambient occlusion, and soft natural shadows.',
-                texturesBlock,
-                instructionsBlock,
-                `TARGET QUALITY: ${resLabel}, crisp photorealistic architectural photography.`,
-                `LIGHTING: ${lightingDesc}`,
-                'Output ONLY the final photorealistic rendered image preserving 100% of the exact original layout and aspect ratio.'
-            ].join('\n\n');
+      return {
+        state, loadBlob, setCameraView, setHotspots, resize: onResize,
+        dispose: () => {
+          cancelAnimationFrame(state.rafId);
+          window.removeEventListener('resize', onResize);
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          clearHotspotElements();
+          if (state.currentObjectUrl) URL.revokeObjectURL(state.currentObjectUrl);
+          state.renderer.dispose(); dom.remove();
         }
+      };
+    }
 
-        async function fetchWithTimeoutAndBackoff(url, options, timeoutMs = 120000, maxRetries = 1) {
-            let delay = 1500;
-            for (let attempt = 0; attempt <= maxRetries; attempt++) {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), timeoutMs);
-                try {
-                    const response = await fetch(url, { ...options, signal: controller.signal });
-                    clearTimeout(timer);
-                    if (response.ok) return response;
-                    if (attempt < maxRetries && (response.status === 429 || response.status === 503)) {
-                        await new Promise(r => setTimeout(r, delay));
-                        delay *= 2;
-                        continue;
-                    }
-                    const errText = await response.text().catch(() => '');
-                    throw new Error(`HTTP ${response.status}: ${errText || response.statusText}`);
-                } catch (err) {
-                    clearTimeout(timer);
-                    if (err.name === 'AbortError') {
-                        throw new Error('Tempo limite excedido ao aguardar resposta da IA.');
-                    }
-                    if (attempt >= maxRetries) throw err;
-                    await new Promise(r => setTimeout(r, delay));
-                    delay *= 2;
-                }
-            }
-        }
+    // ==================== EDITOR ====================
+    function openEditor(id) {
+      editingProjectId = id;
+      const p = projects.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('editor-title').textContent = `Editor — ${p.projectName} (${p.clientName})`;
+      document.getElementById('editor-modal').classList.remove('hidden'); document.getElementById('editor-modal').classList.add('flex');
+      if (editorViewer) editorViewer.dispose();
+      editorViewer = createPanoramaViewer(document.getElementById('editor-viewer-container'), document.getElementById('editor-hotspots-layer'), (point) => {
+        if (!addHotspotMode || !editingSceneId) return;
+        const targetId = document.getElementById('hotspot-target-select').value;
+        if (!targetId) return showToast('Selecione o destino.');
+        const scene = p.scenes.find(s => s.id === editingSceneId);
+        const target = p.scenes.find(s => s.id === targetId);
+        scene.hotspots = scene.hotspots || [];
+        scene.hotspots.push({ id: 'h_' + Date.now(), targetSceneId: targetId, label: target?.name || 'Ir', x: point.x * 0.92, y: point.y * 0.92, z: point.z * 0.92 });
+        addHotspotMode = false;
+        document.getElementById('hotspot-hint-banner').classList.add('hidden');
+        document.getElementById('toggle-add-hotspot-btn').textContent = '+ Posicionar Hotspot na Cena';
+        putProjectToDB(p).then(() => { refreshEditor(); showToast('Hotspot salvo.'); });
+      }, false);
+      editingSceneId = p.scenes?.[0]?.id || null;
+      refreshEditor();
+      lucide.createIcons();
+    }
 
-        async function renderSinglePrintWithAI(printItem) {
-            const apiUrl = "https://kjdqbrdmofojnblfktfb.supabase.co/functions/v1/quick-worker";
+    function closeEditor() {
+      document.getElementById('editor-modal').classList.add('hidden'); document.getElementById('editor-modal').classList.remove('flex');
+      editorViewer?.dispose(); editorViewer = null;
+      editingProjectId = null; editingSceneId = null; addHotspotMode = false;
+    }
 
-            const compressedMain = await compressDataUrlForAI(printItem.src, 1536, 0.85);
-            const { mimeType, data } = parseDataUrl(compressedMain);
-            const parts = [
-                { text: buildRenderPrompt(printItem) },
-                { inlineData: { mimeType, data } }
-            ];
+    async function saveInitialCameraView() {
+      if (!editingSceneId || !editorViewer) return showToast('Selecione um ambiente primeiro.');
+      const p = projects.find(x => x.id === editingProjectId);
+      const s = p?.scenes.find(sc => sc.id === editingSceneId);
+      if (!s) return;
+      s.initialLon = Number(editorViewer.state.lon.toFixed(2));
+      s.initialLat = Number(editorViewer.state.lat.toFixed(2));
+      await putProjectToDB(p);
+      document.getElementById('initial-camera-info').textContent = `Salvo: ${s.initialLon}° / ${s.initialLat}°`;
+      showToast('Posição inicial da câmera salva.');
+    }
 
-            const textures = Array.isArray(printItem.pendingTextures) ? printItem.pendingTextures.slice(0, 3) : [];
-            for (const tex of textures) {
-                if (tex && tex.src) {
-                    const compressedTex = await compressDataUrlForAI(tex.src, 768, 0.82);
-                    const parsedTex = parseDataUrl(compressedTex);
-                    parts.push({
-                        inlineData: {
-                            mimeType: parsedTex.mimeType,
-                            data: parsedTex.data
-                        }
-                    });
-                }
-            }
+    function toggleAddHotspotMode() {
+      if (!editingSceneId) return showToast('Adicione um ambiente 360° primeiro.');
+      addHotspotMode = !addHotspotMode;
+      document.getElementById('hotspot-hint-banner').classList.toggle('hidden', !addHotspotMode);
+      document.getElementById('toggle-add-hotspot-btn').textContent = addHotspotMode ? 'Cancelar posicionamento' : '+ Posicionar Hotspot na Cena';
+    }
 
-            const payload = {
-                contents: [{
-                    role: "user",
-                    parts
-                }],
-                generationConfig: {
-                    responseModalities: ["TEXT", "IMAGE"]
-                }
-            };
+    async function handleSceneUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const p = projects.find(x => x.id === editingProjectId);
+      const name = document.getElementById('editor-scene-name').value.trim() || file.name.replace(/\.[^.]+$/, '');
+      const blob = await compressImageFile(file, 4096, 0.85);
+      const scene = { id: 's_' + Date.now(), name, blob, hotspots: [], initialLon: 0, initialLat: 0 };
+      p.scenes.push(scene);
+      editingSceneId = scene.id;
+      document.getElementById('editor-scene-name').value = '';
+      await putProjectToDB(p);
+      refreshEditor();
+      showToast('Imagem 360° salva.');
+      e.target.value = '';
+    }
 
-            const response = await fetchWithTimeoutAndBackoff(apiUrl, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(payload)
-            });
+    async function handleRenderUpload(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const p = projects.find(x => x.id === editingProjectId);
+      for (const file of files) {
+        const blob = await compressImageFile(file, 2048, 0.85);
+        p.renders.push({ id: 'r_' + Date.now() + Math.random(), name: file.name, blob });
+      }
+      await putProjectToDB(p);
+      refreshEditor();
+      showToast('Render(s) salvo(s).');
+      e.target.value = '';
+    }
 
-            const result = await response.json();
-            const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData && p.inlineData.data);
-            if (!part) {
-                const apiErr = result?.error?.message || "A IA não retornou uma imagem renderizada.";
-                throw new Error(apiErr);
-            }
-            return `data:${part.inlineData.mimeType || "image/png"};base64,${part.inlineData.data}`;
-        }
+    function refreshEditor() {
+      const p = projects.find(x => x.id === editingProjectId);
+      if (!p) return;
+      document.getElementById('editor-scenes-list').innerHTML = p.scenes.map(s => `
+        <div onclick="editingSceneId='${s.id}'; refreshEditor();" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs cursor-pointer border ${s.id === editingSceneId ? 'bg-gold-500/15 border-gold-500 text-stone-100' : 'bg-obsidian border-white/5 text-stone-400'}">
+          <span class="truncate">${s.name}</span>
+          <button onclick="event.stopPropagation(); deleteScene('${s.id}');" class="text-stone-500 hover:text-red-400"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        </div>
+      `).join('');
 
-        async function runRenderWithAI(targetPrints) {
-            if (state.isRendering) return;
-            if (!targetPrints || targetPrints.length === 0) {
-                showToast('Envie pelo menos um print para renderizar.');
-                return;
-            }
+      document.getElementById('hotspot-target-select').innerHTML = '<option value="">Destino do hotspot...</option>' +
+        p.scenes.filter(s => s.id !== editingSceneId).map(s => `<option value="${s.id}">${s.name}</option>`).join('');
 
-            state.isRendering = true;
-            const btnRenderProject = document.getElementById('btnRenderProject');
-            const btnRenderAll = document.getElementById('btnRenderAll');
-            btnRenderProject.disabled = true;
-            btnRenderAll.disabled = true;
+      const active = p.scenes.find(s => s.id === editingSceneId);
+      const camInfo = document.getElementById('initial-camera-info');
+      if (active?.blob) {
+        const lon = active.initialLon ?? 0;
+        const lat = active.initialLat ?? 0;
+        camInfo.textContent = (active.initialLon !== undefined) ? `Salvo: ${lon}° / ${lat}°` : 'Padrão: 0° / 0°';
+        editorViewer.loadBlob(active.blob, lon, lat);
+        editorViewer.setHotspots((active.hotspots || []).map(h => ({
+          ...h,
+          onClick: () => {
+            if (!h.targetSceneId) return;
+            editingSceneId = h.targetSceneId;
+            refreshEditor();
+          }
+        })));
+      } else {
+        camInfo.textContent = '';
+        editorViewer.setHotspots([]);
+      }
 
-            targetPrints.forEach(p => { p.status = 'Renderizando'; });
-            renderPrintsQueue();
-            renderOverlay.classList.remove('hidden');
+      document.getElementById('editor-hotspots-list').innerHTML = (active?.hotspots || []).map(h => `
+        <div class="flex items-center justify-between gap-2 bg-obsidian border border-white/5 px-3 py-1.5 rounded-lg text-xs text-stone-300">
+          <span class="truncate">→ ${h.label}</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="renameHotspot('${h.id}')" title="Renomear hotspot" class="text-stone-500 hover:text-gold-400"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+            <button onclick="deleteHotspot('${h.id}')" title="Excluir hotspot" class="text-stone-500 hover:text-red-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+      `).join('');
 
-            let successCount = 0;
-            for (let idx = 0; idx < targetPrints.length; idx++) {
-                const item = targetPrints[idx];
-                const basePct = Math.round(((idx) / targetPrints.length) * 100);
-                renderProgressBar.style.width = `${Math.max(15, basePct)}%`;
-                renderProgressPercent.textContent = `${Math.max(15, basePct)}%`;
-                renderStatusText.textContent = `Renderizando "${item.name}" com IA (${idx + 1}/${targetPrints.length})...`;
+      document.getElementById('editor-renders-list').innerHTML = (p.renders || []).map(r => {
+        const url = r.blob ? URL.createObjectURL(r.blob) : '';
+        return `
+          <div class="relative group rounded-lg overflow-hidden border border-white/10 aspect-square">
+            <img src="${url}" class="w-full h-full object-cover" />
+            <button onclick="deleteRender('${r.id}')" class="absolute top-1 right-1 bg-black/70 text-white p-1 rounded opacity-0 group-hover:opacity-100"><i data-lucide="x" class="w-3 h-3"></i></button>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
 
-                try {
-                    const renderedDataUrl = await renderSinglePrintWithAI(item);
-                    if (!Array.isArray(item.aiHistory)) {
-                        item.aiHistory = [];
-                        item.aiHistoryIndex = -1;
-                    }
-                    // Se o usuário desfez alguns passos antes de gerar novo render, corta o histórico à frente
-                    if (item.aiHistoryIndex >= 0 && item.aiHistoryIndex < item.aiHistory.length - 1) {
-                        item.aiHistory = item.aiHistory.slice(0, item.aiHistoryIndex + 1);
-                    }
-                    item.aiHistory.push(renderedDataUrl);
-                    item.aiHistoryIndex = item.aiHistory.length - 1;
-                    item.renderedSrc = renderedDataUrl;
-                    item.status = 'Pronto';
+    async function renameHotspot(hid) {
+      const p = projects.find(x => x.id === editingProjectId);
+      const s = p?.scenes.find(x => x.id === editingSceneId);
+      const hs = s?.hotspots?.find(h => h.id === hid);
+      if (!hs) return;
+      const newName = prompt('Novo nome do hotspot:', hs.label || '');
+      if (newName === null) return;
+      const trimmed = newName.trim();
+      if (!trimmed) return;
+      hs.label = trimmed;
+      await putProjectToDB(p);
+      refreshEditor();
+      showToast('Hotspot renomeado.');
+    }
 
-                    // Registra o pedido no histórico de instruções deste print
-                    if (!Array.isArray(item.promptHistory)) {
-                        item.promptHistory = [];
-                    }
-                    const texCount = Array.isArray(item.pendingTextures) ? item.pendingTextures.length : 0;
-                    const trimmedPrompt = (item.aiPrompt || '').trim();
-                    if (trimmedPrompt.length > 0 || texCount > 0) {
-                        item.promptHistory.push({
-                            text: trimmedPrompt,
-                            textureCount: texCount,
-                            timestamp: Date.now()
-                        });
-                    }
-                    successCount++;
-                } catch (err) {
-                    console.error('Erro ao renderizar com IA:', err);
-                    item.status = 'Erro';
-                    showToast(`Erro em "${item.name}": ${err.message}`);
-                }
+    async function deleteScene(id) {
+      const p = projects.find(x => x.id === editingProjectId);
+      p.scenes = p.scenes.filter(s => s.id !== id);
+      if (editingSceneId === id) editingSceneId = p.scenes[0]?.id || null;
+      await putProjectToDB(p); refreshEditor();
+    }
+    async function deleteHotspot(hid) {
+      const p = projects.find(x => x.id === editingProjectId);
+      const s = p.scenes.find(x => x.id === editingSceneId);
+      s.hotspots = (s.hotspots || []).filter(h => h.id !== hid);
+      await putProjectToDB(p); refreshEditor();
+    }
+    async function deleteRender(rid) {
+      const p = projects.find(x => x.id === editingProjectId);
+      p.renders = (p.renders || []).filter(r => r.id !== rid);
+      await putProjectToDB(p); refreshEditor();
+    }
 
-                renderPrintsQueue();
-                if (state.activePrintId === item.id) {
-                    updateActivePreview();
-                }
-                await saveState();
-            }
+    // ==================== PORTAL CLIENTE ====================
+    function handleClientLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('login-user').value.trim();
+      const pass = document.getElementById('login-pass').value.trim();
+      const slug = new URLSearchParams(window.location.search).get('tour');
+      const project = projects.find(p => p.slug === slug && p.active !== false && p.login === user && p.password === pass);
+      if (!project) return document.getElementById('login-error').classList.remove('hidden');
+      document.getElementById('login-error').classList.add('hidden');
+      isAdminPreview = false;
+      recordProjectAccess(project, 'Cliente');
+      openClientPortal(project);
+    }
 
-            renderProgressBar.style.width = '100%';
-            renderProgressPercent.textContent = '100%';
-            setTimeout(() => {
-                renderOverlay.classList.add('hidden');
-                state.isRendering = false;
-                btnRenderProject.disabled = false;
-                btnRenderAll.disabled = false;
-                if (successCount > 0) {
-                    showToast(`${successCount} imagem(ns) renderizada(s) com IA e salva(s) na memória!`);
-                }
-            }, 300);
-        }
+    function openClientPortal(project) {
+      activeClientProject = project;
+      document.getElementById('admin-view').classList.add('hidden');
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('client-view').classList.remove('hidden');
+      document.getElementById('client-project-name').textContent = project.projectName;
+      document.getElementById('client-name-label').textContent = project.clientName;
 
-        document.getElementById('btnRenderProject').addEventListener('click', () => {
-            const active = state.prints.find(p => p.id === state.activePrintId);
-            runRenderWithAI(active ? [active] : []);
-        });
+      if (clientViewer) clientViewer.dispose();
+      clientViewer = createPanoramaViewer(
+        document.getElementById('viewer-container'),
+        document.getElementById('hotspots-layer'),
+        null,
+        true
+      );
+      if (project.scenes?.length) loadClientScene(project.scenes[0].id);
 
-        document.getElementById('btnRenderAll').addEventListener('click', () => {
-            runRenderWithAI(state.prints);
-        });
+      document.getElementById('client-gallery-grid').innerHTML = (project.renders || []).map(r => {
+        const url = r.blob ? URL.createObjectURL(r.blob) : '';
+        return `<div onclick="document.getElementById('lightbox-img').src='${url}'; document.getElementById('lightbox').classList.remove('hidden')" class="cursor-zoom-in rounded-2xl overflow-hidden border border-white/10 bg-surface aspect-video"><img src="${url}" class="w-full h-full object-cover" /></div>`;
+      }).join('');
+      lucide.createIcons();
+    }
 
-        // ==================== EXPORTAÇÃO REAL VIA HTML5 CANVAS (PROPORÇÃO EXATA) ====================
-        function exportActiveImage() {
-            const active = state.prints.find(p => p.id === state.activePrintId);
-            if (!active) {
-                showToast('Nenhum print selecionado para baixar.');
-                return;
-            }
+    function loadClientScene(sceneId) {
+      const fade = document.getElementById('tour-fade');
+      fade.style.opacity = '1';
+      setTimeout(() => {
+        const scene = activeClientProject.scenes.find(s => s.id === sceneId);
+        if (!scene?.blob) { fade.style.opacity = '0'; return; }
+        document.getElementById('current-scene-title').textContent = scene.name;
+        clientViewer.loadBlob(scene.blob, scene.initialLon ?? 0, scene.initialLat ?? 0);
+        clientViewer.setHotspots((scene.hotspots || []).map(h => ({ ...h, onClick: () => loadClientScene(h.targetSceneId) })));
+        fade.style.opacity = '0';
+      }, 220);
+    }
 
-            const targetWidth = Number(resolutionSelect.value) || 1920;
-            const origImg = new Image();
-            origImg.onload = () => {
-                const origRatio = origImg.naturalHeight / origImg.naturalWidth;
-                const canvas = document.createElement('canvas');
-                canvas.width = targetWidth;
-                canvas.height = Math.round(targetWidth * origRatio);
-                const ctx = canvas.getContext('2d');
+    function switchClientTab(tab) {
+      const isTour = tab === 'tour';
+      document.getElementById('client-tour-tab').classList.toggle('hidden', !isTour);
+      document.getElementById('client-gallery-tab').classList.toggle('hidden', isTour);
+      if (isTour && clientViewer) clientViewer.resize();
+    }
 
-                const drawAndDownload = (sourceImg) => {
-                    ctx.filter = computeCanvasFilterString();
-                    ctx.drawImage(sourceImg, 0, 0, canvas.width, canvas.height);
+    function enableGyro() {
+      if (!clientViewer || clientViewer.state.gyroEnabled) return;
+      const activate = () => {
+        clientViewer.state.gyroEnabled = true;
+        document.getElementById('btn-gyro').classList.add('text-gold-400');
+        window.addEventListener('deviceorientation', handleOrientation);
+      };
+      if (typeof DeviceOrientationEvent?.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') activate(); }).catch(() => {});
+      } else {
+        activate();
+      }
+    }
 
-                    ctx.filter = 'none';
-                    if (state.adjustments.ambient < 0) {
-                        ctx.fillStyle = `rgba(0, 0, 0, ${Math.min(0.65, Math.abs(state.adjustments.ambient) / 100)})`;
-                        ctx.fillRect(0, 0, canvas.width, canvas.height);
-                    } else if (state.adjustments.ambient > 0) {
-                        ctx.fillStyle = `rgba(255, 248, 230, ${Math.min(0.25, state.adjustments.ambient / 160)})`;
-                        ctx.fillRect(0, 0, canvas.width, canvas.height);
-                    }
+    function toggleVRMode() {
+      if (!clientViewer) return;
+      clientViewer.state.vrMode = !clientViewer.state.vrMode;
+      document.getElementById('btn-vr').classList.toggle('text-gold-400', clientViewer.state.vrMode);
+      if (clientViewer.state.vrMode) enableGyro();
+    }
 
-                    const baseName = active.name.replace(/\.[^/.]+$/, '');
-                    const link = document.createElement('a');
-                    link.download = `${baseName}_render_${targetWidth}px.png`;
-                    link.href = canvas.toDataURL('image/png', 0.95);
-                    link.click();
-                    showToast(`Imagem exportada em ${canvas.width}x${canvas.height}px!`);
-                };
+    function toggleGyro() {
+      if (!clientViewer) return;
+      if (typeof DeviceOrientationEvent?.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') toggleGyroListener(); }).catch(() => {});
+      } else toggleGyroListener();
+    }
+    function toggleGyroListener() {
+      clientViewer.state.gyroEnabled = !clientViewer.state.gyroEnabled;
+      document.getElementById('btn-gyro').classList.toggle('text-gold-400', clientViewer.state.gyroEnabled);
+      if (clientViewer.state.gyroEnabled) window.addEventListener('deviceorientation', handleOrientation);
+      else window.removeEventListener('deviceorientation', handleOrientation);
+    }
+    function handleOrientation(e) {
+      if (!clientViewer?.state.gyroEnabled) return;
+      if (e.alpha !== null) clientViewer.state.targetLon = -e.alpha;
+      if (e.beta !== null) clientViewer.state.targetLat = Math.max(-85, Math.min(85, e.beta - 90));
+    }
+    function toggleFullscreen() {
+      const el = document.getElementById('viewer-container');
+      if (!document.fullscreenElement) el.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+    function logoutClient() {
+      window.removeEventListener('deviceorientation', handleOrientation);
+      clientViewer?.dispose(); clientViewer = null;
+      document.getElementById('client-view').classList.add('hidden');
+      if (isAdminPreview) {
+        isAdminPreview = false;
+        document.getElementById('admin-view').classList.remove('hidden');
+      } else {
+        document.getElementById('login-view').classList.remove('hidden');
+      }
+    }
 
-                if (active.renderedSrc) {
-                    const renderImg = new Image();
-                    renderImg.onload = () => drawAndDownload(renderImg);
-                    renderImg.onerror = () => drawAndDownload(origImg);
-                    renderImg.src = active.renderedSrc;
-                } else {
-                    drawAndDownload(origImg);
-                }
-            };
-            origImg.onerror = () => {
-                showToast('Não foi possível carregar a imagem para exportação.');
-            };
-            origImg.src = active.src;
-        }
-
-        document.getElementById('btnDownload').addEventListener('click', exportActiveImage);
-
-        resolutionSelect.addEventListener('change', () => {
-            saveState();
-        });
-
-        // ==================== INICIALIZAÇÃO ====================
-        async function initApp() {
-            const saved = await loadState();
-            if (saved) {
-                state.prints = Array.isArray(saved.prints) ? saved.prints : [];
-                state.activePrintId = saved.activePrintId || (state.prints[0] ? state.prints[0].id : null);
-                if (saved.adjustments) {
-                    state.adjustments = { ...DEFAULT_ADJUSTMENTS, ...saved.adjustments };
-                    sliderBrightness.value = state.adjustments.brightness;
-                    sliderAmbient.value = state.adjustments.ambient;
-                    sliderContrast.value = state.adjustments.contrast;
-                    sliderHighlights.value = state.adjustments.highlights;
-                    sliderShadows.value = state.adjustments.shadows;
-                    sliderTemp.value = state.adjustments.temp;
-                    sliderRealism.value = state.adjustments.realism;
-                }
-                if (saved.resolution) {
-                    resolutionSelect.value = saved.resolution;
-                }
-            }
-            renderPrintsQueue();
-            updateActivePreview();
-        }
-
-        initApp();
-    </script>
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js', { scope: './' })
-                    .then((reg) => console.log('SW registrado:', reg.scope))
-                    .catch((err) => console.warn('Erro ao registrar SW:', err));
-            });
-        }
-
-        // Captura o evento de instalação do navegador para habilitar o prompt PWA
-        window.deferredInstallPrompt = null;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            window.deferredInstallPrompt = e;
-        });
-    </script>
+    (async function init() {
+      lucide.createIcons();
+      projects = await loadProjectsFromDB();
+      const tourSlug = new URLSearchParams(window.location.search).get('tour');
+      if (tourSlug) {
+        document.getElementById('admin-view').classList.add('hidden');
+        document.getElementById('login-view').classList.remove('hidden');
+        const found = projects.find(p => p.slug === tourSlug);
+        if (found) document.getElementById('login-project-subtitle').textContent = `${found.projectName} — Informe seu login e senha.`;
+      } else {
+        renderProjects();
+      }
+    })();
+  </script>
 </body>
 </html>
